@@ -4,6 +4,12 @@
 
 [English version](README.en.md)
 
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock-Rus?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock-Rus/releases/tag/v1.0-hdmi-2k144)
+[![GPU](https://img.shields.io/badge/GPU-CMP%2050HX%20%2F%20TU102-76B900)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock-Rus)
+[![HDMI](https://img.shields.io/badge/HDMI-2560%C3%971440%40144%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock-Rus)
+
 ## Статус (28.12.2026)
 
 - ✅ **HDMI (J6) уже работает: 2560×1440 @ 144 Гц** на мониторе Titan Army KG277R, вывод идёт с CMP 50HX (TU102), оригинальный SPI VBIOS не тронут.
