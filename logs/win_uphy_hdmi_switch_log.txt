@@ -1,0 +1,16 @@
+2026-12-28 16:39:11 === UPHY_HDMI_SWITCH admin=1 ===
+2026-12-28 16:39:11 DRV_COPY C:\ProgramData\50HXUnlock\drivers\ThrottleStop.sys -> C:\WINDOWS\System32\drivers\ThrottleStop.sys sha=16f83f056177c4ec24c7e99d01ca9d9d6713bd0497eeedb777a3ffefa99c97f0
+2026-12-28 16:39:11 SC_CREATE ThrottleStop rc=0 out=[SC] CreateService: гбЇҐе
+2026-12-28 16:39:12 SC_START ThrottleStop rc=0 out=€¬п_б«г¦Ўл: ThrottleStop  |         ’ЁЇ                : 1  KERNEL_DRIVER   |         ‘®бв®п­ЁҐ          : 4  RUNNING  |                                 (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN) |         Љ®¤_ўле®¤ _Win32   : 0  (0x0) |         Љ®¤_ўле®¤ _б«г¦Ўл  : 0  (0x0) |         Љ®­ва®«м­ п_в
+2026-12-28 16:39:12 DRV_COPY C:\ProgramData\50HXUnlock\drivers\WinRing0x64.sys -> C:\WINDOWS\System32\drivers\WinRing0x64.sys sha=11bd2c9f9e2397c9a16e0990e4ed2cf0679498fe0fd418a3dfdac60b5c160ee5
+2026-12-28 16:39:12 SC_CREATE WinRing0_1_2_0 rc=0 out=[SC] CreateService: гбЇҐе
+2026-12-28 16:39:12 SC_START WinRing0_1_2_0 rc=0 out=€¬п_б«г¦Ўл: WinRing0_1_2_0  |         ’ЁЇ                : 1  KERNEL_DRIVER   |         ‘®бв®п­ЁҐ          : 4  RUNNING  |                                 (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN) |         Љ®¤_ўле®¤ _Win32   : 0  (0x0) |         Љ®¤_ўле®¤ _б«г¦Ўл  : 0  (0x0) |         Љ®­ва®«м­ п
+2026-12-28 16:39:12 PRE UPHY_CFG_CTRL=a0000000 -> a2000001
+2026-12-28 16:39:12 PRE E8C0=00000010 E8D0=00000011 SOR1_SUBA138=38002440
+2026-12-28 16:39:12 POST UPHY_CFG_CTRL=a2000001
+2026-12-28 16:39:12 POST E8C0=00000010 E8D0=00000011 SOR1_SUBA138=38002440
+2026-12-28 16:39:12 === DONE ===
+2026-12-28 16:39:12 SC_CLEANUP ThrottleStop stop_rc=0 delete_rc=0
+2026-12-28 16:39:13 SC_CLEANUP WinRing0_1_2_0 stop_rc=0 delete_rc=0
+2026-12-28 16:39:13 DRV_REMOVED C:\WINDOWS\System32\drivers\ThrottleStop.sys
+2026-12-28 16:39:13 DRV_REMOVED C:\WINDOWS\System32\drivers\WinRing0x64.sys

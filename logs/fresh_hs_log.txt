@@ -1,0 +1,233 @@
+
+=== CMP50HX Unlock v1-50HX (TU102 GSP WITH_LOADER) ===
+[preload] BootOrder: 4 entries, 3 readable, 3 active, 0 loader path(s)
+[preload] BlockIo enumeration (SFS not used)...
+[preload] block devices: 6
+[preload] handle 0 (ours): bs=512 last=204799 removable=0 logical=1
+[preload] OK \EFI\Microsoft\Boot\bootmgfw.efi, 1691640 bytes in RAM
+[50HX f] 1 root bridge(s)
+[50HX f] probing RB 0 for bus1
+[50HX f] rb bus1 dev 0
+[50HX f] rb hit enc=0 01:00.0 id=0x1e0910de
+[40HX bar] cmd=0x00100000 BAR0=0xf6000000 gBar0Base=0xf6000000 (enc=0)
+[40HX bar] command after |=0x6 = 0x00100006
+[50HX] using 10 GiB geometry (WPR2_LO=0x1ffffe00)
+[vbios] dump 1MB from BAR0+0x11000 (bar=0xf6000000)...
+[vbios] head=b50db50d (55aa=PCI-ROM ok)
+[vbios] dump 1MB OK -> \50hx_vbios.bin
+[50HX] BOOT0=0x162000a1 (expect arch 0x16<<24 = TU10x)
+[v55 boot]: PLM=0xffffff8f SS0=0x00024004 SS1=0x00000007 GFW=0x000003ff WPR2lo=0x1ffffe00
+
+--- v2.26: direct FEAT_OVR write (host probe) ---
+probe: PLM=0xffffff8f after writing 0xFFFFFFFF (0xFFFFFF8F = write ignored)
+probe: SS0=0x00024004 SS1=0x00000007 after writing 0x88888888/0x8
+probe: diagnostics (register locked?):
+probe:   PLM=0xfffffe8e after 0x0 (close)
+probe:   PLM=0xfffffe8e after 0xFFFFFFFE (bit0 flip)
+probe:   SS0=0x00000000 after 0x11111111
+probe:   SS1=0x00000000 after 0x0
+[50HX] GFW OK (0x000003ff)
+time: RTC 2026-12-28 13:22:22
+time: GPU time set (ns>>32=0x18ed23f0)
+alloc_high: OK @0x110000000 (16 pages)
+[50HX] v67 payload @0x110000000 (0xfa00 B, >4GB)
+alloc_high: OK @0x111010000 (15 pages)
+[50HX] booter ucode @0x111010000 (0xe700 B, TU102 geom)
+alloc_high: OK @0x11201f000 (6 pages)
+alloc_high: OK @0x113025000 (7163 pages)
+[40HX fw] dummy 27MB @0x113025000 (ELF sz=0x1bfadc8 = log53 <)
+alloc_high: OK @0x115c20000 (7179 pages)
+[40HX rt] radix-3 @0x115c20000 (L2=14, data@+0x10000)
+alloc_high: OK @0x11882b000 (1 pages)
+[50HX] build_wpr_meta (fbSize=0x280000000)
+[50HX] meta@0x11882b000 radix@0x115c20000 ucode@0x111010000 v67@0x110000000 fb=0x280000000
+
+=== v2.57-4: PRELOAD PROBE (GSP+SEC2 IMEM/DMEM, NS|SEC) ===
+[pre] GSP IMEM[0x00..0x2F]:
+[pre]   gsp-imem 0000: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 0004: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 0008: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 000c: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 0010: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 0014: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 0018: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 001c: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 0020: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 0024: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 0028: ns=0x00000000 sec=0x00000000
+[pre]   gsp-imem 002c: ns=0x00000000 sec=0x00000000
+[pre] GSP DMEM[0x00..0x2F]:
+[pre]   gsp-dmem 0000: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 0004: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 0008: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 000c: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 0010: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 0014: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 0018: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 001c: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 0020: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 0024: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 0028: ns=0xdead5ec2 sec=0xdead5ec2
+[pre]   gsp-dmem 002c: ns=0xdead5ec2 sec=0xdead5ec2
+[pre] SEC2 IMEM[0x00..0x2F]:
+[pre]   sec2-imem 0000: ns=0xbadf1002 sec=0x00000000
+[pre]   sec2-imem 0004: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 0008: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 000c: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 0010: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 0014: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 0018: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 001c: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 0020: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 0024: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 0028: ns=0x00000000 sec=0x00000000
+[pre]   sec2-imem 002c: ns=0x00000000 sec=0x00000000
+[pre] SEC2 DMEM[0x00..0x2F]:
+[pre]   sec2-dmem 0000: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 0004: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 0008: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 000c: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 0010: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 0014: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 0018: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 001c: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 0020: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 0024: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 0028: ns=0x00000000 sec=0xbadd3e3a
+[pre]   sec2-dmem 002c: ns=0x00000000 sec=0xbadd3e3a
+[pre] GSP BCR=0x0 SEC2 BCR=0x0 (CORE_SELECT: 0=FALCON 1=RISCV)
+[50HX] WPR2 pre-kill: hi=0x00000000 lo=0x1ffffe00
+gsp: ENGINE reset (0x1103C0) - killing GFW from POST...
+[50HX] SEC2 post-kill: CPUCTL=0x00000010 DMATRFCMD=0x00000002 FBIF_CTL=0x00000110 BCR=0x00000000
+[50HX] SEC2 unlocked  direct booter load (DIRECT_SEC2)
+alloc_high: OK @0x11982c000 (10 pages)
+[50HX fwsec50] prod blob @0x11982c000 (0x9df0 B, 50HX native)
+
+--- v66: 40HX FWSEC HS-boot on GSP (blob 0x9a00+0x3f0) ---
+fwsec50: kflcnReset(GSP)...
+fwsec50: GSP reset: cpuctl=0x10 bcr=0x0 hwcfg2=0x000007f7
+fwsec50: data iface@0xe0 hdr={1,4,8,2} mapper@0x360 sig=0x50414d44 ver=20545 cmd_in_off=0x3b0 size=0x40
+fwsec50: mapper.init_cmd=0x15 frts4k=0x27fe00 (frts=0x27fe00000)
+fwsec50: FBIF_CTL=0x00000190 TRANSCFG4=0x00000015 (want 0x15) DMACTL=0
+fwsec50: BL DESC ctxDma=4 code=0x11982c000(ns0x400@0+sec0x9600@0x400) data=0x119835a00(0x3f0)
+fwsec50: BL load IMEM top: hwcfg.IMEM_SIZE=256 blk dst=0xfe00 (BOOTVEC=0xfd00)  <== WARN dst!=0xfd00
+fwsec50: rb IMEM[0xfe00]=0x004000d0 (exp BL[0]=0x004000d0)  <== OK
+fwsec50: rb DMEM[0x20]=0x00000004 (exp ctxDma 0x4)
+fwsec50: STARTCPU (BL@0xfd00 -> DMA FWSEC), poll WPR2 up 5s...
+fwsec50: post-STARTCPU cpuctl=0x00000000 hwcfg=0x40420100 hwcfg2=0x000007f7 irqstat=0x00000000 irqmask=0x00000000 dbg=0x00000000 mbox0=0x00000000 mbox1=0x00000000
+fwsec50: trace rdidx=0x0 wtidx=0x0
+fwsec50: trace[-1] ent=0x00000000
+fwsec50: trace[-2] ent=0x00000000
+fwsec50: trace[-3] ent=0x00000000
+fwsec50: trace[-4] ent=0x00000000
+fwsec50: trace[-5] ent=0x00000000
+fwsec50: trace[-6] ent=0x00000000
+fwsec50: trace[-7] ent=0x00000000
+fwsec50: trace[-8] ent=0x00000000
+fwsec50: desc rb: dead5ec2
+fwsec50: *** WPR2 UP lo=0x027fe000 hi=0x027fee00 after 0ms ***
+[50HX fwsec50] WPR2 now: hi=0x027fee00 lo=0x027fe000 (UP!)
+[health v55-pre-booter] hwcfg2=0x00000000 cpu=0x00000010 irq=0x00000000 mbox0 0x00000000->wr=0xa5a5c3c3 dmabase 0x00000000->wr=0xdeadbeef | gsp cpu=0x00000010 mbox0=0x00000000
+[50HX] booter_load_tu102_direct (ports, BOOTVEC=0, RM=0x162000A1)...
+
+=== v67: TU102 BOOT + 40HX FWSEC (BCR=1, port-load code) ===
+tu102 pre: hwcfg2...
+tu102 pre:   hwcfg2=0x000007f7
+tu102 pre: cpuctl/dmatrf...
+tu102 pre:   cpuctl=0x00000010
+tu102 pre:   dmatrf=0x00000002
+tu102 pre: wpr2...
+tu102 pre:   wpr2hi=0x027fee00
+tu102 pre:   wpr2lo=0x027fe000
+tu102 v62: set WPR2 up (lo=0x01ffe000 hi=0x01ffee00)...
+tu102 v62: rb wpr2hi=0x027fee00 wpr2lo=0x027fe000
+tu102 v62: read SEC2_RESET_PLM(0x8403C4)...
+tu102 v62:   reset_plm=0x000000ff (cyridd  0xff)
+
+--- tu102 attempt 1/2: no-reset (driver-style) ---
+tu102: A-no-reset: read cpuctl...
+tu102:   cpuctl=0x10 (halted?=1)
+tu102: port load IMEM ns+sec + DMEM...
+tu102: rb IMEM[0]=0xce100049(exp 0xce100049) IMEM_S[0x100]=0xdead5ec1 DMEM[0x200]=0x67436032(exp sig 0x67436032)
+tu102: mailbox=wprMetaPhys>4G (no low copy)...
+tu102: BOOTVEC=0, mailbox0=0x1882b000 mailbox1=0x00000001, STARTCPU...
+tu102: started; hold 3s WITHOUT reg reads (v57 lesson)
+tu102: read#1 cpu...
+tu102:   cpu=0x10
+tu102: read#2 irq...
+tu102:   irq=0x10
+tu102: read#3 dbg...
+tu102:   dbg=0xdeadb00d
+tu102: read#4 mbox...
+tu102:   m0=0x0 m1=0x1
+tu102: RESULT: PLM=0xffffffff SS0=0x00024004 SS1=0x00000007
+tu102: RESULT: WPR2=0x00000000:0x1ffffe00
+tu102: *** mbox0=0  booter OK (attempt 1) ***
+[50HX] booter_load_tu102_direct returned 0
+[health v55-post-booter] hwcfg2=0x00000000 cpu=0x00000010 irq=0x00000010 mbox0 0x00000000->wr=0x00000000 dmabase 0x00000000->wr=0x00000000 | gsp cpu=0x00000010 mbox0=0x00000000
+[v55 post-booter]: PLM=0xffffffff SS0=0x00024004 SS1=0x00000007 GFW=0x000003ff WPR2lo=0x1ffffe00
+[50HX] RESULT: PLM=0xffffffff SS0=0x00024004 SS1=0x00000007
+[50HX] PLM OPEN  SS0 still gated
+
+[HS48] non-burning Gen3+display shadow/policy -> Row0 restore -> PMC bit30/PDISP wake -> sanitize -> chainload Windows (NO FUSEWDATA, NO CMD_PROGRAM)
+[HS48] PRE E0=ffffffff E4=ffffff8f F4=ffffff8f F8=ffffffff FC=ffffffff CTL=c0040000 FWDATA=00000000 DBG=00000000 EN=00000000 SB=00000082 WDS=00000001
+[HS48] SNAP pre=960 ok
+[HS48] DBG_SET=00000020 (want 00000020)
+[HS48] SENSE_LOOP ok=1 fault=0 CTL=c0040000 it=6
+[HS48] POST_SENSE DBG=00000000 FWDATA=00000000 CTL=c0040000
+[HS48] CHG 0x021178 pre=badf510c post=00000000
+[HS48] CHG 0x021210 pre=ffffffff post=27d1fd7d
+[HS48] CHG 0x021214 pre=ffffffff post=8e86255a
+[HS48] CHG 0x02121c pre=ffffffff post=f7debcd7
+[HS48] CHG 0x021238 pre=ffffffff post=9704c8bb
+[HS48] CHG 0x0212d4 pre=badf510c post=000002f2
+[HS48] CHG 0x021324 pre=00000004 post=00000000
+[HS48] CHG 0x021410 pre=00000001 post=00000000
+[HS48] CHG 0x021434 pre=00000001 post=00000000
+[HS48] CHG 0x0214a8 pre=badf510c post=0000087b
+[HS48] CHG 0x0214ac pre=badf510c post=00000000
+[HS48] CHG 0x0214b0 pre=badf510c post=0000087b
+[HS48] CHG 0x021578 pre=badf510c post=00000000
+[HS48] CHG 0x0215a8 pre=00000001 post=00000000
+[HS48] CHG 0x02163c pre=00000001 post=00000000
+[HS48] CHG 0x021640 pre=00000001 post=00000000
+[HS48] CHG 0x021644 pre=00000001 post=00000000
+[HS48] CHG 0x0216fc pre=00000001 post=00000000
+[HS48] CHG 0x02174c pre=00000001 post=00000000
+[HS48] CHG 0x021778 pre=00000001 post=00000000
+[HS48] CHG 0x021e08 pre=badf510c post=00000003
+[HS48] DIFFCOUNT=21
+[HS48] POSTKEY F4=ffffff8f F8=ffffffff FC=ffffffff SB=00000082 WDS=00000001 GEN3SPD=00000001 GEN23=00000001 GEN3BOOT=00000001 DISP=00000001 STATDISP=00000001 HEADS=0000000f EN=00000000
+[HS48] EN_SET=00000001
+[HS48] GEN3_SHADOWS_CLR RB=00000000/00000000/00000000 DISP=00000000/00000000
+[HS48] GEN3_SHADOWS_CLR 88084=00453d02 880A4=0000000e 8860C=00001801 88610=00000000 8C040=800c5800 8C1C0=00220036 8C2C0=068711b3
+[HS48] GEN3_SHADOWS_CLR2 LNKSTA=11010040 LNKCTL2=00000002
+[HS48] POLICY_PRE 88610=00000000 8841C=20342500 8E110=00000000 8E120=00000000 8C2C0=068711b3 8C040=800c5800 8C1C0=00220036
+[HS48] POLICY_POST 88610=00000001 8841C=60b4ad00 8E110=00000001 8E120=00000000 8C2C0=068711b3 8C040=800c5800 8C1C0=00260036
+[HS48] GEN3_POLICY 88084=00453d03 880A4=0000000e 8860C=00001801 88610=00000001 8C040=800c5800 8C1C0=00260036 8C2C0=068711b3
+[HS48] GEN3_POLICY2 LCAP=00453d03 LNKSTA=11010040 LNKCTL2=00000002
+[HS48] RESTORE attempted=12
+[HS48] RESTORE_SEC 21410=00000001 21434=00000001 2163C=00000001 21640=00000001 21644=00000001 216FC=00000001 2174C=00000001 21778=00000001
+[HS48] SCP sec2=00000002 gsp=00000002 debug_bits=00000000/00000000
+[HS48] TARGET_SHADOWS 21250=00000000 2157C=00000000 21580=00000000 DISP=00000000/00000000
+[HS49] STEP5B enter E8C0=00000000 E8D0=00000000 137270=01100000 E808=90000000 211A4=00000001
+[HS49] PMGR E5C8=00000001 E2E0=ffff0000 E2E4=ffff0000 118FB8=00000000 118FBC=00000000
+[HS51] GATES_OPEN E0=ffffffff FS=ffffffff XVE=ffffffff XP3G=ffffffff E5C4=ffffffff E2B0=ffffffff E2B4=ffffffff
+[HS49] PMC_PULSE pre=00000101 post=40000101
+[HS49] DISPLL first E8C0=00000010 E8D0=00000010 lock=1 iter=1
+[HS49] UPHY fuse_pre=00000001 post_clear=00000000
+[HS49] UPHY CTL=0000007f PLM=000000ff PARAM=0000073f DATA=00000000 CFGCTL=a0000000 STATUS=00000000
+[HS49] STEP5B done 211A4=00000001 E8D0=00000010 6254E8=00000000
+[HS51] GATES_CLOSED E0=ffffffef FS=ffffffef XVE=ffffffef XP3G=ffffffef E5C4=ffffffef E2B0=ffffffee E2B4=ffffffef
+[HS48] E0_CLOSE 210E0=ffffffef
+[HS48] PRE_CHAIN FWDATA=00000000 DBG=00000000 EN=00000001 SB=00000082 WDS=00000001 F4=ffffff8f
+[HS48] SEC2 sanitize start
+[HS48] SANITIZE_DONE CPUCTL=00000010 MB0=00000000
+[HS48] PMC_PRE 200=40000101 want=40000101
+[HS48] PDISP_AFTER_PMC 610000=c5700400 610018=04000000 610060=00000f0f 610074=00800404 61C000=0b004b00 610064=000000ff 610068=00000432 610078=00000000
+[HS48] PDISP_ALIVE=1 610000=c5700400
+[HS48] CHAINLOAD Windows Boot Manager now
+chainload: we were loaded from volume: PciRoot(0)/Pci(0x17,0x0)/Sata(0x0,0xFFFF,0x0)/HD(1,GPT,9223DE56-B0C1-4A03-94CA-861919E4967E)
+chainload: our path: \EFI\50HX\50HXUNLK.EFI
+chainload-pre: LoadImage \EFI\Microsoft\Boot\bootmgfw.efi from RAM (1691640 bytes)...
+chainload-pre: StartImage \EFI\Microsoft\Boot\bootmgfw.efi...

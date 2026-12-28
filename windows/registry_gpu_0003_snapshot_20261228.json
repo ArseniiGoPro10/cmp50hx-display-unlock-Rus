@@ -1,0 +1,370 @@
+{
+  "key": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0003",
+  "timestamp": "2026-12-28",
+  "device": "PCI\\VEN_10DE&DEV_1E09&SUBSYS_155410DE&REV_A1",
+  "values": {
+    "Acceleration.Level": {
+      "type": 4,
+      "value": 0
+    },
+    "InstalledDisplayDrivers": {
+      "type": 7,
+      "value": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumdx.dll,C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumdx.dll,C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumdx.dll,C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumdx.dll",
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumd.dll,C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumd.dll,C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumd.dll,C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumd.dll"
+      ],
+      "list_len": 2
+    },
+    "UseBestResolution": {
+      "type": 4,
+      "value": 1
+    },
+    "UserModeDriverNameWoW": {
+      "type": 7,
+      "value": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumd.dll",
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumd.dll",
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumd.dll",
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumd.dll"
+      ],
+      "list_len": 4
+    },
+    "UserModeDriverNameWsl": {
+      "type": 7,
+      "value": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\libnvwgf2umx.so"
+      ],
+      "list_len": 1
+    },
+    "VulkanSCDriverName": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nv-vksc64.json"
+    },
+    "VulkanSCImplicitLayers": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nv-vksc64.json"
+    },
+    "AdapterType": {
+      "type": 4,
+      "value": 1
+    },
+    "EnableMsHybrid": {
+      "type": 4,
+      "value": 1
+    },
+    "NV_Modes": {
+      "type": 7,
+      "value": [
+        "{*}S 640x480x32,64 800x600x32,64 1024x768x32,64 1152x864x32,64 1280x720x32,64 1280x768x32,64 1280x800x32,64 1280x960x32,64 1280x1024x32,64 1360x768x32,64 1366x768x32,64 1440x1080x32,64 1600x1024x32,64 1600x1200x32,64 1920x1080x32,64 1920x1200x32,64 1920x1440x32,64 2560x1440x32,64 2560x1600x32,64=1; 2048x1536x32,64=1F;SHV 2048x1536x8,16=1E; 1400x1050x32,64=1F; 1400x1050x8,16=3F;HV 2048x1536x32,64=1E;"
+      ],
+      "list_len": 1
+    },
+    "DXCoreAttributes": {
+      "type": 7,
+      "value": [
+        "{B69EB219-3DED-4464-979F-A00BD4687006}",
+        "{0C9ECE4D-2F6E-4F01-8C96-E89E331B47B1}",
+        "{8C47866B-7583-450D-F0F0-6BADA895AF4B}",
+        "{248E2800-A793-4724-ABAA-23A6DE1BE090}",
+        "{B71B0D41-1088-422F-A27C-0250B7D3A988}",
+        "{8EB2C848-82F6-4B49-AA87-AECFCF0174C6}"
+      ],
+      "list_len": 6
+    },
+    "DesktopStereoShortcuts": {
+      "type": 4,
+      "value": 0
+    },
+    "DisableStereoDesktopLinks": {
+      "type": 4,
+      "value": 1
+    },
+    "DitherAlgo6": {
+      "type": 4,
+      "value": 3
+    },
+    "DitherAlgo8": {
+      "type": 4,
+      "value": 3
+    },
+    "DriverSupportModules": {
+      "type": 7,
+      "value": [
+        "nvapi64.dll",
+        "nvcompiler.dll",
+        "nvcuda.dll",
+        "nvcuvid.dll",
+        "nvDecMFTMjpeg.dll",
+        "NvFBC64.dll",
+        "NvIFR64.dll",
+        "nvptxJitCompiler.dll",
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvopencl64.dll",
+        "nvEncMFTH264x.dll",
+        "nvEncMFThevcx.dll",
+        "nvEncodeAPI64.dll",
+        "nvcudadebugger.dll"
+      ],
+      "list_len": 13
+    },
+    "DriverSupportModulesWow": {
+      "type": 7,
+      "value": [
+        "nvapi.dll",
+        "nvcompiler.dll",
+        "nvcuda.dll",
+        "nvcuvid.dll",
+        "nvDecMFTMjpeg.dll",
+        "NvFBC.dll",
+        "NvIFR.dll",
+        "nvptxJitCompiler.dll",
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvopencl32.dll",
+        "nvEncMFTH264.dll",
+        "nvEncMFThevc.dll",
+        "nvEncodeAPI.dll"
+      ],
+      "list_len": 12
+    },
+    "EnableRuntimePowerManagement": {
+      "type": 4,
+      "value": 5
+    },
+    "FeatureControl": {
+      "type": 4,
+      "value": 512
+    },
+    "MonitorCapabilityList": {
+      "type": 7,
+      "value": [
+        "ACR,2A1,71;",
+        "7204,2F1,71,0,0,0,0;",
+        "ACR,0126,70;"
+      ],
+      "list_len": 3
+    },
+    "OpenCLDriverName": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvopencl64.dll"
+    },
+    "OpenCLDriverNameWow": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvopencl32.dll"
+    },
+    "RmFbsrPagedDMA": {
+      "type": 4,
+      "value": 1
+    },
+    "SDTVDefaultMode10x7": {
+      "type": 4,
+      "value": 1
+    },
+    "OpenGLDriverName": {
+      "type": 7,
+      "value": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvoglv64.dll"
+      ],
+      "list_len": 1
+    },
+    "OpenGLDriverNameWoW": {
+      "type": 7,
+      "value": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvoglv32.dll"
+      ],
+      "list_len": 1
+    },
+    "OpenGLFlags": {
+      "type": 4,
+      "value": 3
+    },
+    "OpenGLFlagsWoW": {
+      "type": 4,
+      "value": 3
+    },
+    "OpenGLVersion": {
+      "type": 4,
+      "value": 4096
+    },
+    "OpenGLVersionWoW": {
+      "type": 4,
+      "value": 4096
+    },
+    "NV_R&T": {
+      "type": 7,
+      "value": [
+        "R&T0000=1920,1080,*,30,*,CRTX,OEM,7425,2200,48,56,562,2,5,++I",
+        "R&T0000=1920,1080,*,60,*,BNQ766A,OEM,13850,2080,48,32,1111,3,5,+-",
+        "R&T0000=1920,1200,*,60,*,BNQ766A,OEM,15399,2080,48,32,1235,3,6,+-",
+        "R&T0000=1920,1200,*,60,009D,*,OEM,15399,2080,48,32,1235,3,6,+-",
+        "R&T0000=2561-,1601-,*,*,0190-019E,DFPX.CRTX.TVX,NONE",
+        "R&T0000=800-,600-,*,61-,*,BNQ76DB,NONE",
+        "R&T0000=1280,1024,*,*,*,BNQ76DB,NONE",
+        "R&T0000=1920,1080,*,60,*,HWP26F5.MEL31C1,OEM,14835,2200,88,44,1125,4,5,++",
+        "R&T0000=1280,800,*,60,*,AOC1580,CVT",
+        "R&T0000=-*,481-719,*,*,*,MEL31C4,NONE",
+        "R&T0000=2560,1440,*,144,*,BNQ7F45,OEM,54082,2592,4,16,1449,1,1,++",
+        "R&T0000=7680,4320,*,*,1382-1431,DEL4147,NONE",
+        "R&T0001=3840,4320,*,*,1382-1431,DEL4147,NONE",
+        "R&T0000=480,1080,*,480,*,*,OEM,29700,550,30,20,1125,25,10,+-",
+        "R&T0000=4096,2160,*,100,*,GSM76FE,NONE",
+        "R&T0000=3840,1600,*,30,*,DELA17D,NONE",
+        "R&T0000=1280,1024,*,*,*,BNQ*,NONE",
+        "R&T0000=1152,864,*,*,*,BNQ*,NONE"
+      ],
+      "list_len": 18
+    },
+    "InfPath": {
+      "type": 1,
+      "value": "oem197.inf"
+    },
+    "InfSection": {
+      "type": 1,
+      "value": "Section017"
+    },
+    "ProviderName": {
+      "type": 1,
+      "value": "NVIDIA"
+    },
+    "DriverDateData": {
+      "type": 3,
+      "len": 8,
+      "sha256": "d6824d819375671fd7e972d3654552f3569d21377c92acbf83ba653a1fc557d6"
+    },
+    "DriverDate": {
+      "type": 1,
+      "value": "11-28-2026"
+    },
+    "DriverVersion": {
+      "type": 1,
+      "value": "32.0.16.2147"
+    },
+    "MatchingDeviceId": {
+      "type": 1,
+      "value": "pci\\ven_10de&dev_1e09"
+    },
+    "DriverDesc": {
+      "type": 1,
+      "value": "NVIDIA GeForce RTX 2080 Ti"
+    },
+    "FeatureScore": {
+      "type": 4,
+      "value": 207
+    },
+    "TCCSupported": {
+      "type": 4,
+      "value": 1
+    },
+    "RMCtxswLog": {
+      "type": 4,
+      "value": 3
+    },
+    "RMGpuId": {
+      "type": 4,
+      "value": 256
+    },
+    "HardwareInformation.AdapterString": {
+      "type": 1,
+      "value": "NVIDIA CMP 50HX"
+    },
+    "HardwareInformation.ChipType": {
+      "type": 1,
+      "value": "NVIDIA CMP 50HX"
+    },
+    "HardwareInformation.DacType": {
+      "type": 1,
+      "value": "Integrated RAMDAC"
+    },
+    "HardwareInformation.BiosString": {
+      "type": 1,
+      "value": "Version90.2.60.0.1"
+    },
+    "HardwareInformation.qwMemorySize": {
+      "type": 11,
+      "value": 10737418240
+    },
+    "HardwareInformation.MemorySize": {
+      "type": 4,
+      "value": 4293918720
+    },
+    "RMIntrDisableMsixOnNextReload": {
+      "type": 4,
+      "value": 0
+    },
+    "EnableGpuFirmware": {
+      "type": 4,
+      "value": 1
+    },
+    "RmGspBootInitialShift": {
+      "type": 4,
+      "value": 2
+    },
+    "RMPcieLinkSpeed": {
+      "type": 4,
+      "value": 5
+    },
+    "VulkanDriverName": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nv-vk64.json"
+    },
+    "VulkanDriverNameWoW": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nv-vk32.json"
+    },
+    "VulkanImplicitLayers": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nv-vk64.json"
+    },
+    "VulkanImplicitLayersWow": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nv-vk32.json"
+    },
+    "UserModeDriverCompiler": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvd3d12scx.dll"
+    },
+    "UserModeDriverCompilerWow": {
+      "type": 1,
+      "value": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvd3d12sc.dll"
+    },
+    "MultiFunctionSupported": {
+      "type": 4,
+      "value": 1
+    },
+    "UserModeDriverName": {
+      "type": 7,
+      "value": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumdx.dll",
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumdx.dll",
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumdx.dll",
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvaci.inf_amd64_cad4e9b44386c2c7\\nvldumdx.dll"
+      ],
+      "list_len": 4
+    },
+    "VgaCompatible": {
+      "type": 4,
+      "value": 0
+    },
+    "FastResume": {
+      "type": 4,
+      "value": 1
+    },
+    "PanScanSelection": {
+      "type": 4,
+      "value": 2
+    },
+    "RmMaintainDevs": {
+      "type": 4,
+      "value": 1
+    },
+    "RmMaintainTVStandard": {
+      "type": 4,
+      "value": 1
+    },
+    "UserModeDriverGUID": {
+      "type": 1,
+      "value": "{9A516B97-E7C1-451B-9165-C5035994A3F5}"
+    },
+    "VarBusLinkWidth": {
+      "type": 4,
+      "value": 0
+    }
+  }
+}
