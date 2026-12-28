@@ -28,7 +28,7 @@ The final working path is a combination of:
    - **Removed / do not install:** Q841, R1520, R1546 (AUX/strap boot conflict), plus full DNP list below.
 2. **UEFI:** **HS51** — a 7-gate PDISP/PMGR/DispPLL/UPHY bring-up payload.
 3. **Windows driver:** a **software VBIOS override** (`vbios` registry payload, 0x50400 bytes) + official RM display keys.
-4. **Post-boot lock:** a volatile **Step-5B replay** from Windows (because full GSP-RM resets `0xE8C0/0xE8D0` during driver init) and a one-register **UPHY HDMI switch**.
+4. **Post-boot lock (fallback):** the **Step-5B replay** from Windows and the one-register **UPHY HDMI switch**. On our test unit the display survived a full shutdown/cold boot after the final replay, so they are normally not needed every boot; run them again (or the optional autostart task) only if the display does not come up after a reboot/driver reset.
 
 > The SPI flash still contains the **original CMP 50HX VBIOS**. No fuse was burned. Everything is reversible.
 
@@ -108,12 +108,12 @@ This is the exact set of parts and software needed to reproduce the working **J6
    - Cold boot (full power off/on or full restart) once after applying.
 
 3. **Windows Step-5B replay** (`windows/win_step5b_replay.py`)
-   - After every Windows boot, run elevated: `python C:\TEST\win_step5b_replay.py --execute`
-   - Needed because full GSP-RM resets `E8C0/E8D0` during Windows driver init; this re-locks DispPLL and re-runs UPHY calibration (volatile).
+   - Try booting without it first: on our test unit the display came up on its own after a full shutdown/cold boot. If the display does not appear after a reboot/driver reset, run elevated: `python C:\TEST\win_step5b_replay.py --execute`
+   - Needed as a fallback because a full GSP-RM reload can reset `E8C0/E8D0` during Windows driver init; this re-locks DispPLL and re-runs UPHY calibration (volatile).
    - The script path `C:\TEST` and helper driver paths assume the layout used in this project; edit paths if yours differ.
 
 4. **UPHY HDMI switch** (`windows/win_uphy_hdmi_switch.py`)
-   - After replay, run elevated: `python C:\TEST\win_uphy_hdmi_switch.py`
+   - Run elevated: `python C:\TEST\win_uphy_hdmi_switch.py` (after replay, if replay was run).
    - Sets `0x611754: 0xA0000000 → 0xA2000001` (PADLINK_F switch mode = HDMI).
 
 5. **Optional / related (not required for image):**
@@ -277,7 +277,7 @@ Resulting state:
 - HEAD0: `0x6165C0=0x41020038` (HDMI enable bit30=1), AVI/VSI/ACR/GCP active, raster counters running
 - R1365 = 1 kΩ (`IFPC_RSET`)
 
-The replay is volatile (full reboot resets it). For permanent operation, either run it from a startup task after driver load or continue research into a persistent host-RM/driver patch (see `docs/`).
+The replay is volatile in principle (a driver reset or GSP reload can reset `E8C0/E8D0`), but after the final successful replay on our test unit the state survived a full shutdown and cold boot (verified 2026-12-28), so no startup task was needed. If your unit loses the display after a reboot, run the replay again or use the optional startup task; a persistent host-RM/driver patch remains future work (see `docs/`).
 
 ---
 
