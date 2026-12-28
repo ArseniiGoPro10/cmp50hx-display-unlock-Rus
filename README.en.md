@@ -171,6 +171,15 @@ powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 
 ---
 
+## Roadmap / future work
+
+- **After J3 DisplayPort (2K 245 Hz) is done — SM unlock experiments:** the TU102 has 72 SMs; 16 SMs (8 TPCs, including GPC4) are fused off on CMP 50HX. Plan: in one-shot HS BootNext probes (volatile fuse-shadow overrides only, no OTP/SPI writes), re-enable **one TPC at a time**, boot, check `nvidia-smi`/GPU-Z SM count and run a short CUDA stress test. A truly defective TPC will hang/TDR and the next power cycle returns to normal HS52; any live ones would add SMs (e.g. 56 → 58 → 60…).
+- **USB-C port (hardware mod candidate):** the PG150 PCB is the full RTX 2080 Ti layout and the boardview has the USB-C connector footprint `CON_USB_024_SMT_RA_F_100X096_B` plus `USBC_VBUS`, `USB_CC1/CC2`, `5V_VCONN`, `PS_USBC_*` nets — just unpopulated. HS52 already exposes `10de:1ad6` (USB 3.1 xHCI) and `10de:1ad7` (UCSI), so with connector + BOM soldered USB-C could work; BOM/feasibility to be checked from boardview when desired.
+- **Optional HDCP / DRM test:** our Stage A2 keys disable HDCP (`RmDisableHdcp22=1` etc.); removing them may enable protected playback for DRM streaming (may fail if CMP lacks HDCP keys). Does not affect games/HDR otherwise.
+- **Optional PCIe Gen3 / ReBAR research** via volatile shadow/VBIOS override (Gen2 x16 already works).
+
+---
+
 ## Why the CMP 50HX has no display by default
 
 On this card:
