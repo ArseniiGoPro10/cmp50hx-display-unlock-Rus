@@ -148,6 +148,7 @@ If the display already comes up automatically after reboot on your machine, this
 - The Windows replay/UPHY switch is **volatile in principle** (a driver reset/reboot can restore GSP-managed state). During bring-up it was re-run per boot; after the final successful replay + UPHY switch on our test unit the display **survived a full shutdown/cold boot** (verified 2026-12-28). If on your system the display does not come up after reboot, run the replay/UPHY switch again (or use the optional autostart task).
 - `R1621–R1628` in the tested build are 0 Ω solder bridges; replace with 5.6 Ω for better signal integrity, especially above 1440p60.
 - **No BIOS/POST picture:** on the test unit the monitor shows nothing during POST/UEFI (no BIOS screen, no boot logo) — the first visible image is the **Windows login screen**, once the driver is up. So BIOS/UEFI setup and boot menus are currently not accessible on J6 HDMI.
+- **HS51 is required on every boot** (verified 2026-12-28): a one-boot test that bypassed HS51 via UEFI BootNext (booting straight to Windows Boot Manager) produced **no display output**; without the pre-OS chain the card does not come up even in Windows. The next boot returned to the normal HS51-first BootOrder automatically (`BootNext` is one-shot).
 - J3 DisplayPort (2K 245 Hz) is **active work in progress**: needs J3 connector, DP BOM and **R1368 = 1 kΩ** (`IFPEF_RSET`).
 - Tested on Windows 11 with driver 621.47 (32.0.16.2147). Other driver versions may need re-validation.
 
