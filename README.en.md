@@ -318,6 +318,27 @@ The replay is volatile in principle (a driver reset or GSP reload can reset `E8C
 
 *NVIDIA App 621.47 (Russian UI) on Windows 11: My System lists the card as **NVIDIA CMP 50HX** with **KG277R — 2560×1440 (recommended) | 144 Hz | max (32-bit)**; Displays shows 1 display, connector **HDMI — HDTV**, 2560×1440 @ 144 Hz, primary. Performance tab: 1875 MHz core, 90 W, 50 °C, 1.043 V, 7000 MHz memory, 1496 RPM fan. Graphics tab: preferred GPU for applications = NVIDIA CMP 50HX.*
 
+### What NVIDIA App exposes on this CMP 50HX — and what we honestly don't know
+
+> **Honest caveat (read this first):** we did **not** capture NVIDIA App on the **unmodified** CMP 50HX (stock VBIOS, no J6 + R1365 hardware, no VBIOS override/driver patch) before the mod — the author simply forgot to take that screenshot. So we **cannot know for certain** which of the items below are unlocked *by the modification* and which would have been present (or absent) on a stock CMP 50HX in NVIDIA App. This is a dated observation of the modified card compared with what NVIDIA normally allows on a CMP-class (non-GeForce) product — not a controlled A/B test.
+
+**Observed as available** (NVIDIA App 621.47, Windows 11 22631, 2026-12-28; the card is still named `NVIDIA CMP 50HX`):
+- **Displays tab** — the single display is recognized as **KG277R**, connector **HDMI — HDTV**, 2560×1440 @ 144 Hz primary, with active scaling (aspect ratio / device scaling: display) and color (accurate color mode) controls. A stock CMP has no display pipeline at all.
+- **Video tab** — **RTX Video Super Resolution** and **HDR** controls are present and editable (GeForce RTX features).
+- **Graphics tab** — **DLSS Override** (model presets and Super Resolution preset) selectable; **DSR factors**; **RTX Dynamic Vibrance**; **Image Scaling (NIS)**; Max Frame Rate; Low Latency Mode; Shader Cache; Vulkan/OpenGL present method; CUDA sysmem fallback; Power management; V-Sync.
+- **Performance tab** — **Automatic Tuning (auto-OC / OC scanner)** toggle, GPU/memory offset line, **Max Voltage** and **Max Power** limit sliders, fan target dropdown. NVIDIA normally does not offer OC/auto-tuning on CMP mining SKUs.
+- **Preferred GPU for applications = NVIDIA CMP 50HX** — an Optimus-style selector that appears because the Intel iGPU is present (listed under "Other adapters: Displays not connected").
+- **Advanced tab** — Debug Mode and GPU performance counters access (admin-only).
+- Driver is reported as **Game Ready 621.47** with no incompatibility warning.
+
+**Still greyed / unavailable (expected limits):**
+- **G-SYNC: Unavailable** / **Surround: Unavailable** — single display, HDMI path, KG277R is not G-SYNC-certified (its adaptive sync is DP-side).
+- **DLSS Override — Frame Generation** greyed — requires RTX 40 series or newer.
+- **Smooth Motion** greyed — requires RTX 40/50 series.
+- **RTX HDR** greyed — most likely because HDR is off in Windows and the display is in SDR; Turing itself supports RTX HDR. Enabling HDR may unlock it, but HDMI 2.0b cannot carry 2560×1440 @ 144 Hz 10-bit RGB (would need 120 Hz or 4:2:2).
+
+**Not covered by these screenshots (unverified):** the Alt+Z overlay (ShadowPlay / Instant Replay / game filters / Ansel), NVIDIA Broadcast, driver update check, and per-game optimal settings.
+
 ### Hardware photos
 
 **Card front / cooler**
