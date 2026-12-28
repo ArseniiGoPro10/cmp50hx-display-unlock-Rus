@@ -13,7 +13,7 @@
 ## Status (2026-12-28)
 
 - ✅ **HDMI (J6) is working right now: 2560×1440 @ 144 Hz** on Titan Army KG277R, driven by the CMP 50HX (TU102), with the original SPI VBIOS intact.
-- 🚧 **Work in progress: DisplayPort (J3 / DP 1.4)** — the next goal is **2K 245 Hz** (KG277R overclock mode). This requires populating the J3 DP connector and its DP BOM, plus the IFPE PHY bias resistor **R1368 (1 kΩ, `IFPEF_RSET`)**. J6 HDMI already gives a working interim 2K 144 Hz output while DP is being developed.
+- 🚧 **Work in progress:** **DisplayPort (J3 / DP 1.4)** parts are ordered / on the way — the next display goal is **2K 245 Hz** (KG277R overclock mode), which requires populating the J3 DP connector and its DP BOM, plus the IFPE PHY bias resistor **R1368 (1 kΩ, `IFPEF_RSET`)**. Meanwhile we are investigating **audio output from the GPU itself over HDMI/DP**; the card currently exposes no HDA PCI function (see Known limitations). J6 HDMI already gives a working interim 2K 144 Hz output.
 
 This repository documents how a display-less CMP 50HX mining card was made to output **2560×1440 @ 144 Hz over HDMI** on a **Titan Army KG277R** monitor, **without reflashing the SPI VBIOS and without patching `nvlddmkm.sys`**.
 
@@ -44,6 +44,17 @@ The final working path is a combination of:
 | Monitor | Titan Army KG277R, 27" 2560×1440, native 200 Hz, OC 245 Hz, HDMI 2.0b + DP 1.4 |
 | Driver | 621.47 / `32.0.16.2147` (device-ID-patched for CMP; no display patches) |
 | Result | **2560×1440 @ 144 Hz over HDMI (J6)**; PCIe Gen2 x16 (retrained at logon by `50HX Gen2 Auto`; GPU-Z shows 2.0, nvidia-smi may sample Current 1 at idle); FP32 ~13.3 TFLOPS, Tensor FP16 ~212.6 TFLOPS |
+
+### Gaming: first short check (incomplete)
+
+- **CS2, map Anubis:** with the CMP 50HX driving the KG277R over J6 HDMI (2560×1440 @ 144 Hz) the game produced **78–100 fps**, with occasional drops to **55–58 fps**.
+- **Comparison on the same PC:** with the Intel HD 530 iGPU (output capped at 60 Hz) CS2 gave **52–60 fps**.
+- **Why this is not a complete/clean test:**
+  - only one map (Anubis), short session, no built-in benchmark, no long-run stability check;
+  - background load was **not** cleaned up during the test (extra apps and processes were running);
+  - the frame rate is **CPU-limited** by the **Intel Core i5-6500 (OEM)** — the CMP 50HX can likely deliver more with a faster CPU and/or a clean run;
+  - the test was done while the HDMI-audio investigation was still in progress.
+  Treat these numbers as an early indicator only.
 
 ---
 
@@ -153,7 +164,8 @@ powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 - `R1621–R1628` in the tested build are 0 Ω solder bridges and **work fine at 2560×1440 @ 144 Hz**; 5.6 Ω is the BOM value (reference 6.04 Ω) — replacing them is optional extra signal-integrity margin for higher TMDS rates, not a known problem.
 - **No BIOS/POST picture:** on the test unit the monitor shows nothing during POST/UEFI (no BIOS screen, no boot logo) — the first visible image is the **Windows login screen**, once the driver is up. So BIOS/UEFI setup and boot menus are currently not accessible on J6 HDMI.
 - **HS51 is required on every boot** (verified 2026-12-28): a one-boot test that bypassed HS51 via UEFI BootNext (booting straight to Windows Boot Manager) produced **no display output**; without the pre-OS chain the card does not come up even in Windows. The next boot returned to the normal HS51-first BootOrder automatically (`BootNext` is one-shot).
-- J3 DisplayPort (2K 245 Hz) is **active work in progress**: needs J3 connector, DP BOM and **R1368 = 1 kΩ** (`IFPEF_RSET`).
+- J3 DisplayPort (2K 245 Hz) is **active work in progress**: needs J3 connector, DP BOM and **R1368 = 1 kΩ** (`IFPEF_RSET`); parts are ordered.
+- **HDMI/DP audio is not available on this card as-is:** the GPU enumerates as a single-function PCI device (`header type 0x00`), with no HDA function `01:00.1` (`10de:10f7`) and therefore no "NVIDIA High Definition Audio" endpoint in Windows. The on-die HDA config block exists at BAR0 `0x8a000`, and the SOR HDA mask `0x8a15c` reads `0`; whether function 1 can be enabled in software is under investigation (not working yet).
 - Tested on Windows 11 with driver 621.47 (32.0.16.2147). Other driver versions may need re-validation.
 
 ---
