@@ -13,7 +13,8 @@
 ## Status (2026-12-28)
 
 - ✅ **HDMI (J6) is working right now: 2560×1440 @ 144 Hz** on Titan Army KG277R, driven by the CMP 50HX (TU102), with the original SPI VBIOS intact.
-- 🚧 **Work in progress:** **DisplayPort (J3 / DP 1.4)** parts are ordered / on the way — the next display goal is **2K 245 Hz** (KG277R overclock mode), which requires populating the J3 DP connector and its DP BOM, plus the IFPE PHY bias resistor **R1368 (1 kΩ, `IFPEF_RSET`)**. Meanwhile we are investigating **audio output from the GPU itself over HDMI/DP**; the card currently exposes no HDA PCI function (see Known limitations). J6 HDMI already gives a working interim 2K 144 Hz output.
+- ✅ **HDMI audio now works too (HS52):** Windows sees **NVIDIA High Definition Audio** (PCI `10de:10f7` → codec `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091`) with the active and default endpoint **KG277R (NVIDIA High Definition Audio)**. The GPU's USB 3.1 (`10de:1ad6`) and UCSI (`10de:1ad7`) functions are exposed as well.
+- 🚧 **Work in progress: DisplayPort (J3 / DP 1.4)** — parts are ordered / on the way; the next display goal is **2K 245 Hz** (KG277R overclock mode), which requires populating the J3 DP connector and its DP BOM, plus the IFPE PHY bias resistor **R1368 (1 kΩ, `IFPEF_RSET`)**. J6 HDMI already gives a working interim 2K 144 Hz output (with HDMI audio).
 
 This repository documents how a display-less CMP 50HX mining card was made to output **2560×1440 @ 144 Hz over HDMI** on a **Titan Army KG277R** monitor, **without reflashing the SPI VBIOS and without patching `nvlddmkm.sys`**.
 
@@ -26,7 +27,7 @@ The final working path is a combination of:
    - **DDC / HPD passives:** C2046, C2055 (2× 0.1 µF), C2054, C2056 (2× 10 nF), C2121 (100 pF), C2114, C2122 (2× 180 pF), R1582, R1583 (2× 2 kΩ), R1589, R1590 (2× 100 kΩ), R1566 (10 kΩ), R4030 (100 kΩ), R1543, R1526 (2× 10 kΩ), R1631 (10 kΩ), R1644 (10 kΩ), R1647, R1648 (2× 100 kΩ), R1634 (0 Ω 0603), plus **R1365 (1 kΩ)**.
    - **Pre-existing:** U825, C2116, C2112, C2108, R1612, Q858, R1641, R1643.
    - **Removed / do not install:** Q841, R1520, R1546 (AUX/strap boot conflict), plus full DNP list below.
-2. **UEFI:** **HS51** — a 7-gate PDISP/PMGR/DispPLL/UPHY bring-up payload.
+2. **UEFI:** **HS52** (`uefi/hs52/`) — HS51's 7-gate PDISP/PMGR/DispPLL/UPHY payload plus the audio unlock: writes `0x8A15C = 0xF` to expose the hidden TU102 HDA/USB/UCSI PCI functions and relays the root-port window so Windows can allocate the HDA BAR0.
 3. **Windows driver:** a **software VBIOS override** (`vbios` registry payload, 0x50400 bytes) + official RM display keys.
 4. **Post-boot lock (volatile):** the **Step-5B replay** from Windows and the one-register **UPHY HDMI switch** — full GSP-RM resets `0xE8C0/0xE8D0` on every boot, so they must be re-run after each Windows start. On the test unit the scheduled tasks `50HX Display Auto` (replay + UPHY switch) and `50HX Gen2 Auto` (`win_gen2_kick.py`: Gen2 x16 + SS0/SS1) do this automatically at boot.
 
@@ -43,7 +44,7 @@ The final working path is a combination of:
 | Board | PG150-based CMP |
 | Monitor | Titan Army KG277R, 27" 2560×1440, native 200 Hz, OC 245 Hz, HDMI 2.0b + DP 1.4 |
 | Driver | 621.47 / `32.0.16.2147` (device-ID-patched for CMP; no display patches) |
-| Result | **2560×1440 @ 144 Hz over HDMI (J6)**; PCIe Gen2 x16 (retrained at logon by `50HX Gen2 Auto`; GPU-Z shows 2.0, nvidia-smi may sample Current 1 at idle); FP32 ~13.3 TFLOPS, Tensor FP16 ~212.6 TFLOPS |
+| Result | **2560×1440 @ 144 Hz over HDMI (J6)** + **HDMI audio** (KG277R — NVIDIA High Definition Audio); PCIe Gen2 x16 (retrained at logon by `50HX Gen2 Auto`; GPU-Z shows 2.0, nvidia-smi may sample Current 1 at idle); FP32 ~13.3 TFLOPS, Tensor FP16 ~212.6 TFLOPS |
 
 ### Gaming: first short check (incomplete)
 
@@ -53,7 +54,7 @@ The final working path is a combination of:
   - only one map (Anubis), short session, no built-in benchmark, no long-run stability check;
   - background load was **not** cleaned up during the test (extra apps and processes were running);
   - the frame rate is **CPU-limited** by the **Intel Core i5-6500 (OEM)** — the CMP 50HX can likely deliver more with a faster CPU and/or a clean run;
-  - the test was done while the HDMI-audio investigation was still in progress.
+  - the test was done before HDMI audio was enabled (display-only setup).
   Treat these numbers as an early indicator only.
 
 ---
@@ -108,8 +109,8 @@ This is the exact set of parts and software needed to reproduce the working **J6
 
 ### B. Software — what to install
 
-1. **UEFI: HS51** (`uefi/hs51/50HXUNLK_HS51.EFI`, SHA256 `AEA68A0A9111502EB5D7A27568FB66613CE660F33D4FF5DB5B7176C1321537F8`)
-   - Backup existing ESP `\EFI\50HX\50HXUNLK.EFI` and copy HS51 there as `\EFI\50HX\50HXUNLK.EFI`.
+1. **UEFI: HS52** (`uefi/hs52/50HXUNLK_HS52.EFI`, SHA256 `11D66D20C4A69EEBB8BECDDD24A7C1782671DA185491C9C3D8ECA2149F68D5E8`) — HS51 + HDMI audio unlock
+   - Backup existing ESP `\EFI\50HX\50HXUNLK.EFI` and copy HS52 there as `\EFI\50HX\50HXUNLK.EFI`.
    - Add/keep a UEFI boot entry pointing to `\EFI\50HX\50HXUNLK.EFI` and boot it (or select it from the boot menu). It must run before Windows.
    - Do **not** put compute SS0/SS1 unlock in EFI; that stays in Windows (`win_gen2_kick.py`).
 
@@ -133,11 +134,11 @@ This is the exact set of parts and software needed to reproduce the working **J6
 ### Quick install order
 
 1. Solder the hardware list above; **make sure Q841 / R1520 / R1546 are not populated** and **R1365 = 1 kΩ is populated**.
-2. Deploy HS51 to ESP; boot through it with the monitor on J6 HDMI.
+2. Deploy HS52 to ESP; boot through it with the monitor on J6 HDMI (display + HDMI audio).
 3. Apply the VBIOS v2 override + Stage A2 keys; **cold boot**.
 4. Run `win_step5b_replay.py --execute`.
 5. Run `win_uphy_hdmi_switch.py`.
-6. Windows should show KG277R on the NVIDIA adapter at **2560×1440 @ 143/144 Hz**.
+6. Windows should show KG277R on the NVIDIA adapter at **2560×1440 @ 143/144 Hz**; with HS52 Windows also exposes the **KG277R (NVIDIA High Definition Audio)** playback device (HDMI audio).
 
 
 ### Automatic post-boot tasks (used on the test unit)
@@ -163,9 +164,9 @@ powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 - The Windows replay/UPHY switch are **volatile**: a reboot/driver reset restores GSP-managed state (`E8C0/E8D0`), so the display does **not** come up on its own after a reboot. On the test unit the `50HX Display Auto` task re-runs the replay + UPHY switch automatically at each Windows start; without the task, run them manually.
 - `R1621–R1628` in the tested build are 0 Ω solder bridges and **work fine at 2560×1440 @ 144 Hz**; 5.6 Ω is the BOM value (reference 6.04 Ω) — replacing them is optional extra signal-integrity margin for higher TMDS rates, not a known problem.
 - **No BIOS/POST picture:** on the test unit the monitor shows nothing during POST/UEFI (no BIOS screen, no boot logo) — the first visible image is the **Windows login screen**, once the driver is up. So BIOS/UEFI setup and boot menus are currently not accessible on J6 HDMI.
-- **HS51 is required on every boot** (verified 2026-12-28): a one-boot test that bypassed HS51 via UEFI BootNext (booting straight to Windows Boot Manager) produced **no display output**; without the pre-OS chain the card does not come up even in Windows. The next boot returned to the normal HS51-first BootOrder automatically (`BootNext` is one-shot).
+- **HS (HS51/HS52) is required on every boot** (verified 2026-12-28): a one-boot test that bypassed HS via UEFI BootNext (booting straight to Windows Boot Manager) produced **no display output**; without the pre-OS chain the card does not come up even in Windows. The next boot returned to the normal HS-first BootOrder automatically (`BootNext` is one-shot).
 - J3 DisplayPort (2K 245 Hz) is **active work in progress**: needs J3 connector, DP BOM and **R1368 = 1 kΩ** (`IFPEF_RSET`); parts are ordered.
-- **HDMI/DP audio is not available on this card as-is:** the GPU enumerates as a single-function PCI device (`header type 0x00`), with no HDA function `01:00.1` (`10de:10f7`) and therefore no "NVIDIA High Definition Audio" endpoint in Windows. The on-die HDA config block exists at BAR0 `0x8a000`, and the SOR HDA mask `0x8a15c` reads `0`; whether function 1 can be enabled in software is under investigation (not working yet).
+- **HDMI audio needs HS52's BAR relay:** at stock the GPU is single-function (`header type 0x00`); `0x8A15C = 0xF` exposes fn1 HDA `10de:10f7` (plus USB `10de:1ad6` and UCSI `10de:1ad7`), but the GPU root port's non-prefetchable window (`F6000000–F6FFFFFF`, 16 MiB) is fully consumed by GPU BAR0, so Windows reports Code 12 (`CM_PROB_NORMAL_CONFLICT`) for the 16 KiB HDA BAR. HS52 relays the root port window to `E6000000–E7FFFFFF`, moves GPU BAR0 to `E6000000` and puts HDA BAR0 at `E7000000` — these addresses are hardcoded for the ASRock H110 Pro BTC+ (P1.10) test board; on another board free MMIO hole may differ.
 - Tested on Windows 11 with driver 621.47 (32.0.16.2147). Other driver versions may need re-validation.
 
 ---
@@ -176,8 +177,21 @@ On this card:
 
 - `NV_FUSE_STATUS_OPT_DISPLAY` (`0x21C04`) reads `1` at power-on; the display engine is floor-swept from the VBIOS point of view.
 - The original CMP VBIOS is displayless: `DCB count=0`, `Connector count=0`, display GPIO functions `0xFF`, BIT display pointers null.
-- The GPU is physically a TU102 with working PDISP/SOR/HEAD hardware. HS48/HS51 clear the volatile fuse shadows (`0x21C04/0x21C08/0x2137C/0x21804 → 0`), wake PDISP (`PMC_ENABLE bit30`) and make `0x610000 = 0xC5700400`.
+- The GPU is physically a TU102 with working PDISP/SOR/HEAD hardware. HS48/HS51/HS52 clear the volatile fuse shadows (`0x21C04/0x21C08/0x2137C/0x21804 → 0`), wake PDISP (`PMC_ENABLE bit30`) and make `0x610000 = 0xC5700400`.
 - The driver also needs valid display tables; these are supplied through the `vbios` registry override, not SPI.
+
+---
+
+## HDMI audio: how it was enabled (HS52)
+
+At stock the CMP 50HX is a single-function PCI device (`header type 0x00`) and Windows sees no "NVIDIA High Definition Audio". The TU102 die still contains the full HDA function-1 config template inside BAR0 at `0x8a000` (`10de:10f7`, class `040300`, header `0x80`, subsystem `10de:1554`), and the HDA/SOR mask register `0x8A15C` reads `0`.
+
+HS52 (`uefi/hs52/`) does two things right before chainloading Windows:
+
+1. **Writes `0x8A15C = 0xF`** — the XVE then exposes the hidden multi-function layout: fn0 header type becomes `0x80`, **fn1 = HDA `10de:10f7`**, **fn2 = USB 3.1 xHCI `10de:1ad6`**, **fn3 = UCSI `10de:1ad7`**.
+2. **Relays the GPU BAR window:** the root port `00:01.0` non-prefetchable window `F6000000–F6FFFFFF` is completely filled by GPU BAR0, so Windows gives the 16 KiB HDA BAR0 Code 12. HS52 moves the root-port non-prefetchable window to the free `E6000000–E7FFFFFF` hole, moves GPU BAR0 to `E6000000`, assigns HDA fn1 BAR0 `E7000000` and enables fn1 memory space + bus master.
+
+After that Windows binds `PCI\VEN_10DE&DEV_10F7` (Microsoft HDAudBus) and codec `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091` (**NVIDIA High Definition Audio**); the active/default audio endpoint is **KG277R (NVIDIA High Definition Audio)** (monitor EDID advertises LPCM 2-ch 48 kHz). No SPI flash or VBIOS change was needed for audio; the HDA config is in the die. Evidence: `logs/AUDIO_UNLOCK_20261229.md` and `logs/hs52_audio_probe_log_20261229.txt`.
 
 ---
 
@@ -208,7 +222,7 @@ The CMP PCB leaves **R1365 (`IFPC_RSET`, G1.BK27 ↔ GND, 1.00 kΩ 0402, bottom 
 
 ## Software chain
 
-### 1. UEFI: HS51 (`uefi/hs51/`)
+### 1. UEFI: HS52 = HS51 + audio (`uefi/hs52/`)
 
 Based on the 40HX/CMP unlocker work, extended with 7 gates and TU102 display bring-up:
 
@@ -226,8 +240,9 @@ Based on the 40HX/CMP unlocker work, extended with 7 gates and TU102 display bri
 - Mirrors `SW_SYS_CAP` and releases VGA claim `0x6254E8`.
 - UPHY: temporarily clears `0x211A4` (`FUSE_OPT_SEC_UPHY_WR_SECURE`), `0x61171C=0x7F`, writes 66-word TU102 FE/EVGA UPHY sequence to `0x611750`, commits bit30, restores `0x211A4`.
 - Closes all 7 gates (canonical closed values) and chainloads Windows.
+- **HS52 audio step (before chainload):** writes `0x8A15C = 0xF` (exposes fn1 HDA `10de:10f7`, fn2 USB `10de:1ad6`, fn3 UCSI `10de:1ad7`; fn0 header `0x80`); relays root port `00:01.0` non-prefetchable window `0x20`: `F6F0F600 → E7F0E600` (E6000000–E7FFFFFF), moves GPU BAR0 `0x10` to `E6000000`, sets HDA fn1 BAR0 `0x10` to `E7000000` and fn1 command `0x04` = `0x00000006`. Guarded by `root_id == 19018086` + `fn0 BAR0 == F6000000` + `fn1 == 10F710DE`; skipped otherwise.
 
-Prebuilt: `uefi/hs51/50HXUNLK_HS51.EFI` (SHA256 `AEA68A0A9111502EB5D7A27568FB66613CE660F33D4FF5DB5B7176C1321537F8`).
+Prebuilt: `uefi/hs52/50HXUNLK_HS52.EFI` (SHA256 `11D66D20C4A69EEBB8BECDDD24A7C1782671DA185491C9C3D8ECA2149F68D5E8`). Previous revision: `uefi/hs51/50HXUNLK_HS51.EFI` (SHA256 `AEA68A0A9111502EB5D7A27568FB66613CE660F33D4FF5DB5B7176C1321537F8`).
 
 ### 2. VBIOS override (`vbios/`)
 
@@ -302,10 +317,10 @@ The replay is volatile: a reboot/driver reset restores `E8C0/E8D0` and the displ
 ## Reproducing from scratch (summary)
 
 1. Populate J6 per `hardware/J6_BOM.md`; remove/DNP `Q841`, `R1520`, `R1546`; keep `R1644`; solder **R1365 = 1 kΩ**.
-2. Deploy `uefi/hs51/50HXUNLK_HS51.EFI` as `\EFI\50HX\50HXUNLK.EFI` on the ESP (backup original), boot it.
+2. Deploy `uefi/hs52/50HXUNLK_HS52.EFI` as `\EFI\50HX\50HXUNLK.EFI` on the ESP (backup original), boot it.
 3. Install the `vbios` override + JSON keys from `windows/apply_vbios_override_stageA2_test.ps1 -Execute` (cold boot).
 4. Run `python C:\TEST\win_step5b_replay.py --execute` and `python C:\TEST\win_uphy_hdmi_switch.py`.
-5. Connect KG277R to J6 HDMI; select 2560×1440 @ 144 Hz.
+5. Connect KG277R to J6 HDMI; select 2560×1440 @ 144 Hz; with HS52 the **KG277R (NVIDIA High Definition Audio)** playback endpoint appears as well.
 
 ---
 
@@ -382,6 +397,8 @@ Note that a greyed-out control is an NVIDIA App/driver feature gate, not a hardw
 ## Evidence and logs
 
 - `logs/fresh_hs_log.txt` — HS51 log: 7 gates open/closed, PMGR `E5C8=1`, DispPLL lock in EFI, PDISP alive.
+- `logs/hs52_audio_probe_log_20261229.txt` — HS52 audio probe boot log (`[AUDIO2]` lines: `0x8A15C=0xF`, `fn1=10f710de`, BAR relay `root_mem=e7f0e600`, `fn0_bar0=e6000000`, `fn1_bar0=e7000000`).
+- `logs/AUDIO_UNLOCK_20261229.md` — HDMI audio unlock summary and Windows device/endpoint evidence.
 - `logs/win_step5b_replay_log.txt` — Windows replay: `DISPLL lock=1`, UPHY 66 words, `STEP5B_REPLAY_DONE`.
 - `logs/win_pdisp_v2_read_fixed_log.txt` — register dump.
 - `logs/win_hdmi_extra_probe_log.txt` — route `0x612408=0xF02`, SOR1/HEAD0/HDMI control/AVI/VSI/GCP.
@@ -429,4 +446,4 @@ If this work helped you, donations are welcome. Full details in [`DONATE.md`](DO
 
 ## License
 
-MIT (see `LICENSE`). UEFI source retains its upstream license (`uefi/hs51/LICENSE-40HX-UNLOCK`). NVIDIA VBIOS-derived data is provided for research/interoperability on personally owned hardware; no NVIDIA binary driver is included.
+MIT (see `LICENSE`). UEFI source retains its upstream license (`uefi/hs52/LICENSE-40HX-UNLOCK`). NVIDIA VBIOS-derived data is provided for research/interoperability on personally owned hardware; no NVIDIA binary driver is included.
