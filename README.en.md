@@ -19,7 +19,13 @@ This repository documents how a display-less CMP 50HX mining card was made to ou
 
 The final working path is a combination of:
 
-1. **Hardware:** populate the PG150 HDMI output (J6) and add the missing PHY bias resistor **R1365 (1 kΩ, `IFPC_RSET`)**.
+1. **Hardware:** full J6 HDMI population (50+ parts) + the missing PHY bias resistor **R1365 (1 kΩ, `IFPC_RSET`)**:
+   - **Connector:** J6 HDMI.
+   - **TMDS:** C2080–C2087 (8× 0.1 µF), R1621–R1628 (8× 5.6 Ω / temp 0 Ω bridges), R1591–R1598 (8× 510 Ω), LB805–LB812 (8× BLM15AG601SN1D).
+   - **Switches / ESD:** Q851, Q860 (2× 2N7002), Q839, Q840 (2× 2N7002DW), D816, D817 (2× BESD0P2RF-02LRH).
+   - **DDC / HPD passives:** C2046, C2055 (2× 0.1 µF), C2054, C2056 (2× 10 nF), C2121 (100 pF), C2114, C2122 (2× 180 pF), R1582, R1583 (2× 2 kΩ), R1589, R1590 (2× 100 kΩ), R1566 (10 kΩ), R4030 (100 kΩ), R1543, R1526 (2× 10 kΩ), R1631 (10 kΩ), R1644 (10 kΩ), R1647, R1648 (2× 100 kΩ), R1634 (0 Ω 0603), plus **R1365 (1 kΩ)**.
+   - **Pre-existing:** U825, C2116, C2112, C2108, R1612, Q858, R1641, R1643.
+   - **Removed / do not install:** Q841, R1520, R1546 (AUX/strap boot conflict), plus full DNP list below.
 2. **UEFI:** **HS51** — a 7-gate PDISP/PMGR/DispPLL/UPHY bring-up payload.
 3. **Windows driver:** a **software VBIOS override** (`vbios` registry payload, 0x50400 bytes) + official RM display keys.
 4. **Post-boot lock:** a volatile **Step-5B replay** from Windows (because full GSP-RM resets `0xE8C0/0xE8D0` during driver init) and a one-register **UPHY HDMI switch**.
