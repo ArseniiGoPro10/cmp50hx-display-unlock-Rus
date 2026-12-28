@@ -1,3 +1,8 @@
+> **HISTORICAL DOCUMENT (pre-display, November 2026).**
+> This file describes the early research stage when PDISP/display output was still being investigated.
+> It is kept for history only. The working solution is documented in the repository `README.md` / `README.ru.md`
+> and in `docs/DISPLAY_DEEP_RESEARCH_20261228.md`.
+
 # CMP 50HX — objective and current state
 
 ## Primary objective

@@ -101,7 +101,7 @@
 - `DriverDesc = NVIDIA GeForce RTX 2080 Ti`, `DriverVersion = 32.0.16.2147`, `InfPath = oem197.inf`, `InfSection = Section017`
 - `AdapterType = 1`, `EnableMsHybrid = 1`, `EnableGpuFirmware = 1`, `RmGspBootInitialShift = 2`, `RMPcieLinkSpeed = 5`
 - `vbios`, `romOverride*` и все display/RM-ключи **отсутствуют**.
-- Полный снимок: `cmp50hx_research\registry_gpu_0003_snapshot_20261228.json`.
+- Полный снимок: `cmp50hx_research\registry_gpu_0003_snapshot_20261228_pre_override_baseline.json`.
 
 ---
 
@@ -192,7 +192,7 @@
 |---|---|---|
 | `C:\Users\user\Documents\CMP_50_HX\cmp50hx_vbios_override_v1.bin` | payload для registry `vbios` (один активный банк 0x50400 B) | **328704 B**, `ac36a1c0c935296aa8da7baf8698a09ce378c60490176be2c1930a96fdb850f8` |
 | `C:\Users\user\Documents\Default Project\cmp50hx_research\patch_vbios_cmp50hx.py` (копия `...\CMP_50_HX\patch_vbios_cmp50hx.py`) | offline-патчер/валидатор | 134 патча, 353 diff-байта |
-| `...\cmp50hx_research\registry_gpu_0003_snapshot_20261228.json` | read-only снимок активного ключа GPU | 9 049 B JSON |
+| `...\cmp50hx_research\registry_gpu_0003_snapshot_20261228_pre_override_baseline.json` | read-only снимок активного ключа GPU | 9 049 B JSON |
 | `...\cmp50hx_research\apply_vbios_override_test.ps1` | backup + apply Stage A (dry-run по умолчанию; требует `-Execute`) | не запускался с `-Execute` |
 | `...\cmp50hx_research\rollback_vbios_override_test.ps1` | rollback ключа/добавленных DWORD (dry-run по умолчанию) | не запускался с `-Execute` |
 
@@ -354,7 +354,7 @@
 - `C:\Users\user\Documents\CMP_50_HX\cmp50hx_vbios_override_v1.bin` — итоговый payload `vbios` (0x50400 B, SHA256 `ac36a1c0c935296aa8da7baf8698a09ce378c60490176be2c1930a96fdb850f8`).
 - `C:\Users\user\Documents\CMP_50_HX\patch_vbios_cmp50hx.py` — копия offline-патчера.
 - `C:\Users\user\Documents\Default Project\cmp50hx_research\patch_vbios_cmp50hx.py` — offline-патчер + валидатор (134 патча; 353 diff-байта).
-- `C:\Users\user\Documents\Default Project\cmp50hx_research\registry_gpu_0003_snapshot_20261228.json` — read-only снимок активного ключа GPU.
+- `C:\Users\user\Documents\Default Project\cmp50hx_research\registry_gpu_0003_snapshot_20261228_pre_override_baseline.json` — read-only снимок активного ключа GPU.
 - `C:\Users\user\Documents\Default Project\cmp50hx_research\apply_vbios_override_test.ps1` — обратимый apply Stage A (dry-run по умолчанию, требует `-Execute`).
 - `C:\Users\user\Documents\Default Project\cmp50hx_research\rollback_vbios_override_test.ps1` — rollback (dry-run по умолчанию, требует `-Execute`).
 - `C:\Users\user\Documents\Default Project\cmp50hx_research\DISPLAY_DEEP_RESEARCH_20261228.md` — этот отчёт.
