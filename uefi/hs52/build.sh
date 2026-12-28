@@ -4,7 +4,7 @@
 # Prerequisites (Ubuntu):
 #   sudo apt install build-essential gnu-efi
 #
-# Output: 50HXUNLK.EFI — deploy to the ESP as \EFI\50HX\50HXUNLK.EFI and put
+# Output: 50HXUNLK_HS52.EFI — deploy to the ESP as \EFI\50HX\50HXUNLK.EFI and put
 # a "50HX Unlock" boot entry first in BootOrder (see README.md).
 set -euo pipefail
 cd "$(dirname "$0")"
