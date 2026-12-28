@@ -145,7 +145,7 @@ If the display already comes up automatically after reboot on your machine, this
 
 ### Known limitations
 
-- The Windows replay/UPHY switch is **volatile** (full reboot resets it); currently must be re-run per boot. A permanent solution (startup task / host-RM driver patch / GSP patch) is future work.
+- The Windows replay/UPHY switch is **volatile in principle** (a driver reset/reboot can restore GSP-managed state). During bring-up it was re-run per boot; after the final successful replay + UPHY switch on our test unit the display **survived a full shutdown/cold boot** (verified 2026-12-28). If on your system the display does not come up after reboot, run the replay/UPHY switch again (or use the optional autostart task).
 - `R1621–R1628` in the tested build are 0 Ω solder bridges; replace with 5.6 Ω for better signal integrity, especially above 1440p60.
 - J3 DisplayPort (2K 245 Hz) is **active work in progress**: needs J3 connector, DP BOM and **R1368 = 1 kΩ** (`IFPEF_RSET`).
 - Tested on Windows 11 with driver 621.47 (32.0.16.2147). Other driver versions may need re-validation.
