@@ -123,6 +123,20 @@ This is the exact set of parts and software needed to reproduce the working **J6
 5. Run `win_uphy_hdmi_switch.py`.
 6. Windows should show KG277R on the NVIDIA adapter at **2560×1440 @ 143/144 Hz**.
 
+
+### Optional: automatic Step-5B replay at Windows startup
+
+If the display does not survive a reboot on your system (GSP resets `E8C0/E8D0` back to `0/1`), you can register an optional Scheduled Task that re-runs the replay and UPHY HDMI switch after every Windows start:
+
+```powershell
+# elevated PowerShell
+powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
+```
+
+This creates the task `50HX Display Auto` (AtStartup, 30 s delay, SYSTEM). `windows/display_auto_start.ps1` waits for `nvlddmkm` + `nvidia-smi` (`CMP 50HX`), waits 8 s, runs `win_step5b_replay.py --execute` (up to 2 attempts), then `win_uphy_hdmi_switch.py`, and logs to `C:\TEST\display_auto_start_log.txt`.
+
+If the display already comes up automatically after reboot on your machine, this task is **not required**.
+
 ### Known limitations
 
 - The Windows replay/UPHY switch is **volatile** (full reboot resets it); currently must be re-run per boot. A permanent solution (startup task / host-RM driver patch / GSP patch) is future work.

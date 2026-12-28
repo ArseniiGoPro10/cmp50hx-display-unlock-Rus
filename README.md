@@ -123,6 +123,20 @@
 5. Запустить `win_uphy_hdmi_switch.py`.
 6. Windows должен увидеть KG277R на NVIDIA-адаптере в режиме **2560×1440 @ 143/144 Гц**.
 
+
+### Опционально: автоматический Step-5B replay при старте Windows
+
+Если у вас после перезагрузки картинка пропадает (GSP сбрасывает `E8C0/E8D0` обратно в `0/1`), можно зарегистрировать задачу планировщика, которая после каждого старта Windows повторяет replay и переключение UPHY в HDMI:
+
+```powershell
+# от имени администратора
+powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
+```
+
+Создаётся задача `50HX Display Auto` (AtStartup, задержка 30 с, SYSTEM). `windows\display_auto_start.ps1` ждёт `nvlddmkm` + `nvidia-smi` (`CMP 50HX`), ждёт 8 с, запускает `win_step5b_replay.py --execute` (до 2 попыток), затем `win_uphy_hdmi_switch.py`, лог — `C:\TEST\display_auto_start_log.txt`.
+
+Если у вас картинка и так поднимается сама после ребута — эта задача **не нужна**.
+
 ### Известные ограничения
 
 - Windows replay/UPHY switch **волатильны** (полный ребут сбрасывает); сейчас их нужно запускать после каждой загрузки. Постоянное решение (задача автозапуска / патч host-RM драйвера / патч GSP) — на будущее.
