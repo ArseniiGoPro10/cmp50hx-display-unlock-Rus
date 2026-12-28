@@ -28,7 +28,7 @@ The final working path is a combination of:
    - **Removed / do not install:** Q841, R1520, R1546 (AUX/strap boot conflict), plus full DNP list below.
 2. **UEFI:** **HS51** — a 7-gate PDISP/PMGR/DispPLL/UPHY bring-up payload.
 3. **Windows driver:** a **software VBIOS override** (`vbios` registry payload, 0x50400 bytes) + official RM display keys.
-4. **Post-boot lock (fallback):** the **Step-5B replay** from Windows and the one-register **UPHY HDMI switch**. On our test unit the display survived a full shutdown/cold boot after the final replay, so they are normally not needed every boot; run them again (or the optional autostart task) only if the display does not come up after a reboot/driver reset.
+4. **Post-boot lock (volatile):** the **Step-5B replay** from Windows and the one-register **UPHY HDMI switch** — full GSP-RM resets `0xE8C0/0xE8D0` on every boot, so they must be re-run after each Windows start. On the test unit the scheduled tasks `50HX Display Auto` (replay + UPHY switch) and `50HX Gen2 Auto` (`win_gen2_kick.py`: Gen2 x16 + SS0/SS1) do this automatically at boot.
 
 > The SPI flash still contains the **original CMP 50HX VBIOS**. No fuse was burned. Everything is reversible.
 
@@ -43,7 +43,7 @@ The final working path is a combination of:
 | Board | PG150-based CMP |
 | Monitor | Titan Army KG277R, 27" 2560×1440, native 200 Hz, OC 245 Hz, HDMI 2.0b + DP 1.4 |
 | Driver | 621.47 / `32.0.16.2147` (device-ID-patched for CMP; no display patches) |
-| Result | **2560×1440 @ 144 Hz over HDMI (J6)**; PCIe Gen2 x16; FP32 ~13.3 TFLOPS, Tensor FP16 ~212.6 TFLOPS |
+| Result | **2560×1440 @ 144 Hz over HDMI (J6)**; PCIe Gen2 x16 (retrained at logon by `50HX Gen2 Auto`; GPU-Z shows 2.0, nvidia-smi may sample Current 1 at idle); FP32 ~13.3 TFLOPS, Tensor FP16 ~212.6 TFLOPS |
 
 ---
 
@@ -108,16 +108,15 @@ This is the exact set of parts and software needed to reproduce the working **J6
    - Cold boot (full power off/on or full restart) once after applying.
 
 3. **Windows Step-5B replay** (`windows/win_step5b_replay.py`)
-   - Try booting without it first: on our test unit the display came up on its own after a full shutdown/cold boot. If the display does not appear after a reboot/driver reset, run elevated: `python C:\TEST\win_step5b_replay.py --execute`
-   - Needed as a fallback because a full GSP-RM reload can reset `E8C0/E8D0` during Windows driver init; this re-locks DispPLL and re-runs UPHY calibration (volatile).
+   - Required after every Windows boot: full GSP-RM resets `E8C0/E8D0` during driver init, so this re-locks DispPLL and re-runs UPHY calibration (volatile). Run elevated: `python C:\TEST\win_step5b_replay.py --execute` (or let the autostart task do it).
    - The script path `C:\TEST` and helper driver paths assume the layout used in this project; edit paths if yours differ.
 
 4. **UPHY HDMI switch** (`windows/win_uphy_hdmi_switch.py`)
-   - Run elevated: `python C:\TEST\win_uphy_hdmi_switch.py` (after replay, if replay was run).
+   - Run elevated after replay: `python C:\TEST\win_uphy_hdmi_switch.py`.
    - Sets `0x611754: 0xA0000000 → 0xA2000001` (PADLINK_F switch mode = HDMI).
 
-5. **Optional / related (not required for image):**
-   - `windows/win_gen2_kick.py` from the earlier Gen2/SS work: Gen2 x16 + volatile SS0/SS1 compute unlock at Windows startup. Display works without it, but the card otherwise stays Gen1 and at reduced SM clock/speed selectors.
+5. **Related: Gen2 + compute unlock** (`windows/win_gen2_kick.py`)
+   - Gen2 x16 + volatile SS0/SS1 compute unlock (FP32 ~13.3 TFLOPS, Tensor FP16 ~212.6 TFLOPS). Display works without it, but the card otherwise stays Gen1 with reduced SM clock/speed selectors. On the test unit the task `50HX Gen2 Auto` runs it automatically at each Windows start.
    - `windows/win_pdisp_v2_read_fixed.py` and `win_hdmi_extra_probe.py` — read-only diagnostics.
 
 ### Quick install order
@@ -130,22 +129,27 @@ This is the exact set of parts and software needed to reproduce the working **J6
 6. Windows should show KG277R on the NVIDIA adapter at **2560×1440 @ 143/144 Hz**.
 
 
-### Optional: automatic Step-5B replay at Windows startup
+### Automatic post-boot tasks (used on the test unit)
 
-If the display does not survive a reboot on your system (GSP resets `E8C0/E8D0` back to `0/1`), you can register an optional Scheduled Task that re-runs the replay and UPHY HDMI switch after every Windows start:
+Because the replay/UPHY switch are volatile, the test unit has two Scheduled Tasks (`AtStartup`, `SYSTEM`, elevated) that run after every Windows start:
+
+| Task | Script | What it does |
+|---|---|---|
+| `50HX Gen2 Auto` | `windows\gen2_auto_start.ps1` → `win_gen2_kick.py` | waits for `nvlddmkm`/`nvidia-smi`, then trains PCIe to Gen2 x16 and applies the SS0/SS1 compute unlock |
+| `50HX Display Auto` | `windows\display_auto_start.ps1` → `win_step5b_replay.py --execute` + `win_uphy_hdmi_switch.py` | 30 s delay, waits for driver + 8 s, re-locks DispPLL / re-runs UPHY, switches UPHY to HDMI; logs to `C:\TEST\display_auto_start_log.txt` |
+
+Register them with elevated PowerShell:
 
 ```powershell
-# elevated PowerShell
+powershell -ExecutionPolicy Bypass -File windows\register_gen2_task.ps1
 powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 ```
 
-This creates the task `50HX Display Auto` (AtStartup, 30 s delay, SYSTEM). `windows/display_auto_start.ps1` waits for `nvlddmkm` + `nvidia-smi` (`CMP 50HX`), waits 8 s, runs `win_step5b_replay.py --execute` (up to 2 attempts), then `win_uphy_hdmi_switch.py`, and logs to `C:\TEST\display_auto_start_log.txt`.
-
-If the display already comes up automatically after reboot on your machine, this task is **not required**.
+> **Correction (2026-12-28):** an earlier revision of this README claimed the display "survived a full shutdown/cold boot without autostart". That was wrong: the logs show the silent `50HX Display Auto` task ran 20:47:09–20:47:21 right after the 20:46 cold boot and brought the display up. Without the tasks (or manual replay + UPHY switch) the image does not come up after a reboot.
 
 ### Known limitations
 
-- The Windows replay/UPHY switch is **volatile in principle** (a driver reset/reboot can restore GSP-managed state). During bring-up it was re-run per boot; after the final successful replay + UPHY switch on our test unit the display **survived a full shutdown/cold boot** (verified 2026-12-28). If on your system the display does not come up after reboot, run the replay/UPHY switch again (or use the optional autostart task).
+- The Windows replay/UPHY switch are **volatile**: a reboot/driver reset restores GSP-managed state (`E8C0/E8D0`), so the display does **not** come up on its own after a reboot. On the test unit the `50HX Display Auto` task re-runs the replay + UPHY switch automatically at each Windows start; without the task, run them manually.
 - `R1621–R1628` in the tested build are 0 Ω solder bridges and **work fine at 2560×1440 @ 144 Hz**; 5.6 Ω is the BOM value (reference 6.04 Ω) — replacing them is optional extra signal-integrity margin for higher TMDS rates, not a known problem.
 - **No BIOS/POST picture:** on the test unit the monitor shows nothing during POST/UEFI (no BIOS screen, no boot logo) — the first visible image is the **Windows login screen**, once the driver is up. So BIOS/UEFI setup and boot menus are currently not accessible on J6 HDMI.
 - **HS51 is required on every boot** (verified 2026-12-28): a one-boot test that bypassed HS51 via UEFI BootNext (booting straight to Windows Boot Manager) produced **no display output**; without the pre-OS chain the card does not come up even in Windows. The next boot returned to the normal HS51-first BootOrder automatically (`BootNext` is one-shot).
@@ -279,7 +283,7 @@ Resulting state:
 - HEAD0: `0x6165C0=0x41020038` (HDMI enable bit30=1), AVI/VSI/ACR/GCP active, raster counters running
 - R1365 = 1 kΩ (`IFPC_RSET`)
 
-The replay is volatile in principle (a driver reset or GSP reload can reset `E8C0/E8D0`), but after the final successful replay on our test unit the state survived a full shutdown and cold boot (verified 2026-12-28), so no startup task was needed. If your unit loses the display after a reboot, run the replay again or use the optional startup task; a persistent host-RM/driver patch remains future work (see `docs/`).
+The replay is volatile: a reboot/driver reset restores `E8C0/E8D0` and the display does not come up by itself. On the test unit the `50HX Display Auto` task (replay + UPHY switch) and `50HX Gen2 Auto` task (`win_gen2_kick.py`) run automatically at each Windows start; without them, run the scripts manually. A persistent host-RM/driver patch remains future work (see `docs/`).
 
 ---
 
