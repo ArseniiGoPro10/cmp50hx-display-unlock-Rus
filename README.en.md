@@ -331,11 +331,13 @@ The replay is volatile in principle (a driver reset or GSP reload can reset `E8C
 - **Advanced tab** — Debug Mode and GPU performance counters access (admin-only).
 - Driver is reported as **Game Ready 621.47** with no incompatibility warning.
 
-**Still greyed / unavailable (expected limits):**
+**Still greyed / unavailable in the app (a UI feature gate — not proof that the hardware can't do it):**
 - **G-SYNC: Unavailable** / **Surround: Unavailable** — single display, HDMI path, KG277R is not G-SYNC-certified (its adaptive sync is DP-side).
-- **DLSS Override — Frame Generation** greyed — requires RTX 40 series or newer.
-- **Smooth Motion** greyed — requires RTX 40/50 series.
+- **DLSS Override — Frame Generation** greyed — NVIDIA markets Frame Generation as RTX 40 series and newer (optical-flow accelerator); we did not test whether it can be forced on this card.
+- **Smooth Motion** greyed — NVIDIA markets Smooth Motion as RTX 40/50 series; the exact gating reason on this card was not tested.
 - **RTX HDR** greyed — most likely because HDR is off in Windows and the display is in SDR; Turing itself supports RTX HDR. Enabling HDR may unlock it, but HDMI 2.0b cannot carry 2560×1440 @ 144 Hz 10-bit RGB (would need 120 Hz or 4:2:2).
+
+Note that a greyed-out control is an NVIDIA App/driver feature gate, not a hardware verdict: this card already exposes plenty of features (DLSS overrides, RTX Video Super Resolution, DSR, auto-tuning) that a stock CMP normally would not show, and several greyed items may simply be gated by GPU generation in the app.
 
 **Not covered by these screenshots (unverified):** the Alt+Z overlay (ShadowPlay / Instant Replay / game filters / Ansel), NVIDIA Broadcast, driver update check, and per-game optimal settings.
 
