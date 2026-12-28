@@ -21,7 +21,7 @@ The final working path is a combination of:
 
 1. **Hardware:** full J6 HDMI population (50+ parts) + the missing PHY bias resistor **R1365 (1 kΩ, `IFPC_RSET`)**:
    - **Connector:** J6 HDMI.
-   - **TMDS:** C2080–C2087 (8× 0.1 µF), R1621–R1628 (8× 5.6 Ω / temp 0 Ω bridges), R1591–R1598 (8× 510 Ω), LB805–LB812 (8× BLM15AG601SN1D).
+   - **TMDS:** C2080–C2087 (8× 0.1 µF), R1621–R1628 (8× 5.6 Ω BOM; 0 Ω bridges in the tested build, works at 1440p144), R1591–R1598 (8× 510 Ω), LB805–LB812 (8× BLM15AG601SN1D).
    - **Switches / ESD:** Q851, Q860 (2× 2N7002), Q839, Q840 (2× 2N7002DW), D816, D817 (2× BESD0P2RF-02LRH).
    - **DDC / HPD passives:** C2046, C2055 (2× 0.1 µF), C2054, C2056 (2× 10 nF), C2121 (100 pF), C2114, C2122 (2× 180 pF), R1582, R1583 (2× 2 kΩ), R1589, R1590 (2× 100 kΩ), R1566 (10 kΩ), R4030 (100 kΩ), R1543, R1526 (2× 10 kΩ), R1631 (10 kΩ), R1644 (10 kΩ), R1647, R1648 (2× 100 kΩ), R1634 (0 Ω 0603), plus **R1365 (1 kΩ)**.
    - **Pre-existing:** U825, C2116, C2112, C2108, R1612, Q858, R1641, R1643.
@@ -59,7 +59,7 @@ This is the exact set of parts and software needed to reproduce the working **J6
 **J6 HDMI connector and TMDS path:**
 - **J6** — HDMI 19-pin SMD connector.
 - **C2080–C2087** — 8× **0.1 µF 0402 X7R** (TMDS AC coupling).
-- **R1621–R1628** — 8× **5.6 Ω 0402** (series damping; reference is 6.04 Ω; 0 Ω solder bridges work for the initial test, 5.6 Ω recommended for 1440p120/144).
+- **R1621–R1628** — 8× **5.6 Ω 0402** (series damping; reference is 6.04 Ω). The tested build uses **0 Ω solder bridges** and runs **2560×1440 @ 144 Hz** fine; 5.6 Ω is the BOM value for extra signal-integrity margin at higher TMDS rates (optional, not required for 1440p144).
 - **R1591–R1598** — 8× **510 Ω 0402** (TMDS pulldowns; reference 499 Ω).
 - **LB805–LB812** — 8× **BLM15AG601SN1D 0402 ferrite beads** (bias rail beads to `HDMI_PD_1`).
 - **Q851** — **2N7002** (`702`) SOT-23 N-MOS: G=`NV3V3`, S=`GND`, D=`HDMI_PD_1` (pulls the 510 Ω pulldown rail to GND).
@@ -146,7 +146,7 @@ If the display already comes up automatically after reboot on your machine, this
 ### Known limitations
 
 - The Windows replay/UPHY switch is **volatile in principle** (a driver reset/reboot can restore GSP-managed state). During bring-up it was re-run per boot; after the final successful replay + UPHY switch on our test unit the display **survived a full shutdown/cold boot** (verified 2026-12-28). If on your system the display does not come up after reboot, run the replay/UPHY switch again (or use the optional autostart task).
-- `R1621–R1628` in the tested build are 0 Ω solder bridges; replace with 5.6 Ω for better signal integrity, especially above 1440p60.
+- `R1621–R1628` in the tested build are 0 Ω solder bridges and **work fine at 2560×1440 @ 144 Hz**; 5.6 Ω is the BOM value (reference 6.04 Ω) — replacing them is optional extra signal-integrity margin for higher TMDS rates, not a known problem.
 - **No BIOS/POST picture:** on the test unit the monitor shows nothing during POST/UEFI (no BIOS screen, no boot logo) — the first visible image is the **Windows login screen**, once the driver is up. So BIOS/UEFI setup and boot menus are currently not accessible on J6 HDMI.
 - **HS51 is required on every boot** (verified 2026-12-28): a one-boot test that bypassed HS51 via UEFI BootNext (booting straight to Windows Boot Manager) produced **no display output**; without the pre-OS chain the card does not come up even in Windows. The next boot returned to the normal HS51-first BootOrder automatically (`BootNext` is one-shot).
 - J3 DisplayPort (2K 245 Hz) is **active work in progress**: needs J3 connector, DP BOM and **R1368 = 1 kΩ** (`IFPEF_RSET`).
@@ -180,7 +180,7 @@ The CMP PCB leaves **R1365 (`IFPC_RSET`, G1.BK27 ↔ GND, 1.00 kΩ 0402, bottom 
 ### J6 BOM populated
 
 - **J6** HDMI connector (replaced with a known-good connector).
-- **TMDS:** `C2080–C2087` 0.1 µF; `R1591–R1598` 510 Ω; `LB805–LB812` BLM15AG601SN1D; `R1621–R1628` temporary 0 Ω solder bridges (replace with **5.6 Ω** for long-term/high-speed use).
+- **TMDS:** `C2080–C2087` 0.1 µF; `R1591–R1598` 510 Ω; `LB805–LB812` BLM15AG601SN1D; `R1621–R1628` 0 Ω solder bridges in the tested build (works at 2560×1440 @ 144 Hz; **5.6 Ω** is the BOM value for extra margin at higher rates).
 - **Q851** 2N7002 SOT-23: gate=`NV3V3`, source=`GND`, drain=`HDMI_PD_1` (pulls the 499/510 Ω pulldown rail to GND). **Q851 is N-MOS, not P-MOS.**
 - **HPD:** `Q860` 2N7002, `R1644` 10 kΩ to `1V8_AON`, `R1647/R1648` 100 kΩ, `R1634` 0 Ω, `C2114/C2122` 180 pF (reference 220 pF).
 - **DDC:** `Q839/Q840` 2N7002DW; `D816/D817` BESD0P2RF-02LRH (bidirectional ESD, orientation irrelevant); `R1582/R1583` 2 kΩ to DDC_5V; `R1589/R1590` 100 kΩ; `C2046/C2055` 0.1 µF; `C2054/C2056` 10 nF; `R1566` 10 kΩ + `R4030` 100 kΩ; `R1543/R1526` 10 kΩ; `C2121` 100 pF.

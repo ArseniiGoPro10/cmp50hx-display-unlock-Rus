@@ -32,7 +32,7 @@ Temporary fix used: two 2 kΩ 0402 in parallel = 1.0 kΩ.
 - `C2080–C2087`: 0.1 µF X7R 0402.
 - `R1591–R1598`: 510 Ω 0402.
 - `LB805–LB812`: BLM15AG601SN1D (ferrite beads, DCR < 1 Ω — not 600 Ω resistors).
-- `R1621–R1628`: temporary 0 Ω solder bridges; **5.6 Ω** recommended for long-term / high TMDS rates (reference 6.04 Ω).
+- `R1621–R1628`: 0 Ω solder bridges in the tested build — works at **2560×1440 @ 144 Hz**. **5.6 Ω** is the BOM value (reference 6.04 Ω) for extra signal-integrity margin at higher TMDS rates; optional, not required for 1440p144.
 - `Q851`: 2N7002 SOT-23, pin1 gate=`NV3V3`, pin2 source=`GND`, pin3 drain=`HDMI_PD_1` (pulls the 499/510 Ω pulldown node to GND).
 - `C2070–C2077` belong to the alternative DP J2 path, not J6.
 
@@ -55,7 +55,7 @@ Temporary fix used: two 2 kΩ 0402 in parallel = 1.0 kΩ.
 | Q839, Q840 | 2N7002DW, SOT-363 | DDC pass/level-shift pair |
 | D816, D817 | BESD0P2RF-02LRH DFN1006 | DDC ESD (bidirectional, no polarity) |
 | C2080–C2087 | 0.1 µF 0402 X7R | TMDS AC coupling (8 pcs) |
-| R1621–R1628 | 5.6 Ω 0402 recommended; **temporary 0 Ω solder bridges used** | TMDS series damping (8 pcs) |
+| R1621–R1628 | 0 Ω solder bridges in tested build (works at 1440p144); 5.6 Ω 0402 is the BOM/reference value for extra margin | TMDS series damping (8 pcs) |
 | R1591–R1598 | 510 Ω 0402 | TMDS pulldowns (8 pcs) |
 | LB805–LB812 | BLM15AG601SN1D 0402 ferrite | TMDS pulldown bias beads (8 pcs) |
 | C2046, C2055 | 0.1 µF 0402 | DDC/AUX coupling |
