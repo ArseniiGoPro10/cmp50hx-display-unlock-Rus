@@ -1,6 +1,6 @@
 # HS52 — HS51 + HDMI audio unlock (TU102 CMP 50HX)
 
-HS52 is the current main UEFI payload. It is **HS51** (`../hs51/`) with one additional block executed right before chainloading Windows Boot Manager:
+HS52 is the previous revision (hardcoded `E6000000/E7000000` relay for the ASRock H110 Pro BTC+ test board); it is superseded by **HS53** (`../hs53/`) with dynamic free-hole search. It is **HS51** (`../hs51/`) with one additional block executed right before chainloading Windows Boot Manager:
 
 - writes `0x8A15C = 0xF` (BAR0) — exposes the hidden TU102 multi-function PCI layout:
   - fn0 header type `0x00 → 0x80`
