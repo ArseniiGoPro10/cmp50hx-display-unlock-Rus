@@ -4,7 +4,7 @@
 
 **Первый публичный разлок RT-ядер на CMP 50HX (TU102): все 56 RT-ядер (TTU) включены и проверены в DXR и Vulkan ray tracing (HS54).**
 
-[English version](README.md)
+[English version](README.en.md)
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -349,7 +349,7 @@ Replay волатилен: ребут/сброс драйвера возвращ
 ## Воспроизведение с нуля (кратко)
 
 1. Запаять J6 по `hardware/J6_BOM.md`; снять/не ставить `Q841`, `R1520`, `R1546`; оставить `R1644`; впаять **R1365 = 1 кОм**.
-2. Развернуть `uefi/hs54/50HXUNLK_HS54.EFI` как `\EFI\50HX\50HXUNLK.EFI` на ESP (с бэкапом), загрузиться через него.
+2. Развернуть `uefi/hs54/50HXUNLK_HS54.EFI` как `\EFI\50HX\50HXUNLK.EFI` на ESP (с бэкапом), загрузиться через него. На Linux `sudo bash uefi/hs54/install-linux.sh` сам копирует EFI и создаёт/обновляет запись загрузки `50HX Unlock` (для Secure Boot подписать копию через `sign-efi.sh` и передать `--efi`).
 3. Применить `vbios` override + ключи из `windows/apply_vbios_override_stageA2_test.ps1 -Execute` (холодный старт).
 4. Запустить `python C:\TEST\win_step5b_replay.py --execute` и `python C:\TEST\win_uphy_hdmi_switch.py`.
 5. Подключить KG277R к J6 HDMI; выбрать 2560×1440 @ 144 Гц; с HS54 также появляется аудиоэндпоинт **KG277R (NVIDIA High Definition Audio)** и RT-ядра (DX12 FL 12_2 / Vulkan RT).

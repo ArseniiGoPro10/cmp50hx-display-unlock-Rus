@@ -20,11 +20,23 @@ Details: `../../logs/RT_UNLOCK_STRESS_20261229.md`, `../../logs/hs54_rt_probe_lo
 
 ### Files
 
-- `unlock50x_v1.c` — HS53 source + HS54 RT block (`[HS54] RT_TTU_EN` log line).
-- `build.sh` — gnu-efi build; output `50HXUNLK_HS54.EFI`.
-- `blobs/` — same payload blobs as HS51–HS53.
-- `50HXUNLK_HS54.EFI` — prebuilt (SHA256 `2572D90A7340DA973F8147B3DE7C47E9E41A14093231D59057AF952802F05EC9`).
+- `unlock50x_v1.c` - HS53 source + HS54 RT block (`[HS54] RT_TTU_EN` log line).
+- `build.sh` - gnu-efi build; output `50HXUNLK_HS54.EFI`.
+- `install-linux.sh` - one-click Linux ESP installer (auto-detects `50HXUNLK_HS54.EFI`, copies it to `\EFI\50HX\50HXUNLK.EFI`, creates the `50HX Unlock` boot entry first in BootOrder, supports `--efi FILE` and `--remove`).
+- `sign-efi.sh` - sign a local build for UEFI Secure Boot (defaults to `50HXUNLK_HS54.EFI`).
+- `blobs/` - same payload blobs as HS51-HS53.
+- `50HXUNLK_HS54.EFI` - prebuilt (SHA256 `2572D90A7340DA973F8147B3DE7C47E9E41A14093231D59057AF952802F05EC9`).
 
 ### Deploy
 
-Backup `\EFI\50HX\50HXUNLK.EFI`, copy `50HXUNLK_HS54.EFI` to `\EFI\50HX\50HXUNLK.EFI`; the existing `50HX Unlock` UEFI boot entry runs it automatically. Previous revisions: `hs53/` (dynamic audio relay), `hs52/` (hardcoded relay), `hs51/` (display only).
+Backup `\EFI\50HX\50HXUNLK.EFI`, copy `50HXUNLK_HS54.EFI` to `\EFI\50HX\50HXUNLK.EFI`; the existing `50HX Unlock` UEFI boot entry runs it automatically.
+
+On Linux in one step (root):
+
+```bash
+sudo bash install-linux.sh
+```
+
+It finds `50HXUNLK_HS54.EFI` beside the script, mounts the ESP if needed, deploys it as `\EFI\50HX\50HXUNLK.EFI`, (re)creates the `50HX Unlock` boot entry at the front of BootOrder and sets BootNext for the first test boot. With Secure Boot enabled, sign a copy first (`bash sign-efi.sh`, then `sudo bash install-linux.sh --efi 50HXUNLK_HS54.signed.EFI`) and enroll the key in UEFI db. Rollback: `sudo bash install-linux.sh --remove`.
+
+Previous revisions: `hs53/` (dynamic audio relay), `hs52/` (hardcoded relay), `hs51/` (display only).

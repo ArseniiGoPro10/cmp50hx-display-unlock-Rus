@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# install-linux.sh — one-click ESP deployment of the 50HX UEFI unlock.
+# install-linux.sh — one-click ESP deployment of the 50HX UEFI unlock (HS54).
 #
-# Runs from the unpacked release payload (50HXUNLK.EFI beside this file).
-# Root required. Steps (see efi-unlock/README.md for the full guide):
+# Runs from this directory or from an unpacked payload: looks for
+# 50HXUNLK_HS54.EFI beside this file first, then 50HXUNLK.EFI, or pass --efi FILE.
+# Root required. Steps (see ../../README.md for the full guide):
 #   1. verify the card is present (10de:1e09, warning-only)
 #   2. mount the ESP if needed
-#   3. copy 50HXUNLK.EFI to \EFI\50HX\
+#   3. copy the EFI to \EFI\50HX\50HXUNLK.EFI
 #   4. create the "50HX Unlock" boot entry (idempotent), first in BootOrder
 #   5. set BootNext so the very next boot runs the unlock once (safe test)
 #
 # Rollback: bash install-linux.sh --remove
-# Modified 20 GB cards (issue #39): bash install-linux.sh --fb-20g forces
-# the 20 GiB geometry via the fb=20g load option.
+# Modified 20 GiB cards: bash install-linux.sh --fb-20g adds the fb=20g load option.
 set -euo pipefail
 
 EFI_NAME="50HXUNLK.EFI"
@@ -44,8 +44,13 @@ while [[ $# -gt 0 ]]; do
 done
 
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-EFI_FILE="$SELF_DIR/$EFI_NAME"
-[[ -n "$EFI_OVERRIDE" ]] && EFI_FILE="$EFI_OVERRIDE"
+if [[ -n "$EFI_OVERRIDE" ]]; then
+    EFI_FILE="$EFI_OVERRIDE"
+elif [[ -f "$SELF_DIR/50HXUNLK_HS54.EFI" ]]; then
+    EFI_FILE="$SELF_DIR/50HXUNLK_HS54.EFI"
+else
+    EFI_FILE="$SELF_DIR/$EFI_NAME"
+fi
 if [[ $REMOVE -eq 0 ]]; then
     [[ -f "$EFI_FILE" ]] || die "EFI file not found: $EFI_FILE"
 fi
@@ -129,9 +134,9 @@ fi
 
 # --- 3. deploy ----------------------------------------------------------
 mkdir -p "$ESP_MNT/$EFI_DIR"
-cp -f "$EFI_FILE" "$ESP_MNT/$EFI_DIR/"
+cp -f "$EFI_FILE" "$ESP_MNT/$EFI_DIR/$EFI_NAME"
 cmp -s "$EFI_FILE" "$ESP_MNT/$EFI_DIR/$EFI_NAME" || die "copy verification failed"
-say "deployed $EFI_DIR/$EFI_NAME ($(stat -c%s "$EFI_FILE") bytes, verified)"
+say "deployed $EFI_FILE -> $EFI_DIR/$EFI_NAME ($(stat -c%s "$EFI_FILE") bytes, verified, sha256 $(sha256sum "$EFI_FILE" | awk '{print $1}'))"
 
 # --- 4. boot entry ------------------------------------------------------
 ESP_PART="${ESP_PART:-$(findmnt -n -o SOURCE "$ESP_MNT")}"
@@ -155,7 +160,7 @@ remove_entry_quiet
 FB_ARGS=()
 if [[ $FB_20G -eq 1 ]]; then FB_ARGS=(-u "fb=20g"); fi
 NEWID="$(efibootmgr -c -d "$ESP_DISK" -p "$ESP_PARTNUM" \
-    -L "$ENTRY_LABEL" -l "\\$EFI_DIR\\$EFI_NAME" "${FB_ARGS[@]}" 2>/dev/null | \
+    -L "$ENTRY_LABEL" -l "\\EFI\\50HX\\$EFI_NAME" "${FB_ARGS[@]}" 2>/dev/null | \
     sed -nE 's/^Boot([0-9A-F]{4})\*? .*/\1/p' | head -1)"
 [[ -n "$NEWID" ]] || die "efibootmgr failed to create the entry"
 
@@ -169,7 +174,7 @@ efibootmgr -q -n "$NEWID"
 say "BootNext=$NEWID: the NEXT boot runs the unlock once, then falls back"
 
 say ""
-say "Done. Reboot to activate. After reboot verify with:"
-say "  sudo grep -a UNLOCKED /boot/efi/50hx_log.txt"
+say "Done. Reboot to activate. After reboot verify with (adjust ESP mount path if needed):"
+say "  sudo grep -a -E 'RT_TTU_EN|SEC2 unlocked' /boot/efi/50hx_log.txt"
 say "Every later boot unlocks automatically (entry is first in BootOrder)."
 say "Rollback: sudo bash $0 --remove"

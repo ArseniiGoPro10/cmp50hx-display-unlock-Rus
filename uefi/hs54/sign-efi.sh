@@ -9,8 +9,8 @@ usage() {
     cat <<'EOF'
 usage: bash ./sign-efi.sh [INPUT.EFI] [OUTPUT.EFI]
 
-Default input:  ./50HXUNLK.EFI
-Default output: ./50HXUNLK.signed.EFI
+Default input:  ./50HXUNLK_HS54.EFI (falls back to ./50HXUNLK.EFI)
+Default output: <input name>.signed.EFI (e.g. ./50HXUNLK_HS54.signed.EFI)
 
 With sbctl, the default key is /var/lib/sbctl/keys/db/db.key and its
 certificate is /var/lib/sbctl/keys/db/db.pem. Set KEY and CERT to use
@@ -20,8 +20,11 @@ EOF
 
 [[ $# -le 2 ]] || { usage >&2; exit 2; }
 
-IN="${1:-${IN:-${SCRIPT_DIR}/50HXUNLK.EFI}}"
-OUT="${2:-${OUT:-${SCRIPT_DIR}/50HXUNLK.signed.EFI}}"
+DEFAULT_IN="${SCRIPT_DIR}/50HXUNLK_HS54.EFI"
+[[ -f "${DEFAULT_IN}" ]] || DEFAULT_IN="${SCRIPT_DIR}/50HXUNLK.EFI"
+IN="${1:-${IN:-${DEFAULT_IN}}}"
+DEFAULT_OUT="${SCRIPT_DIR}/$(basename "${IN%.EFI}").signed.EFI"
+OUT="${2:-${OUT:-${DEFAULT_OUT}}}"
 SBCTL="${SBCTL:-sbctl}"
 SBSIGN="${SBSIGN:-sbsign}"
 SBVERIFY="${SBVERIFY:-sbverify}"

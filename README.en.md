@@ -4,7 +4,7 @@
 
 **First public RT-core unlock on CMP 50HX (TU102): all 56 RT cores (TTU) enabled and verified under DXR and Vulkan ray tracing (HS54).**
 
-[Русская версия](README.ru.md)
+[Русская версия](README.md)
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -349,7 +349,7 @@ The replay is volatile: a reboot/driver reset restores `E8C0/E8D0` and the displ
 ## Reproducing from scratch (summary)
 
 1. Populate J6 per `hardware/J6_BOM.md`; remove/DNP `Q841`, `R1520`, `R1546`; keep `R1644`; solder **R1365 = 1 kΩ**.
-2. Deploy `uefi/hs54/50HXUNLK_HS54.EFI` as `\EFI\50HX\50HXUNLK.EFI` on the ESP (backup original), boot it.
+2. Deploy `uefi/hs54/50HXUNLK_HS54.EFI` as `\EFI\50HX\50HXUNLK.EFI` on the ESP (backup original), boot it. On Linux, `sudo bash uefi/hs54/install-linux.sh` copies it and creates/updates the `50HX Unlock` boot entry automatically (Secure Boot: sign a copy with `sign-efi.sh` and pass `--efi`).
 3. Install the `vbios` override + JSON keys from `windows/apply_vbios_override_stageA2_test.ps1 -Execute` (cold boot).
 4. Run `python C:\TEST\win_step5b_replay.py --execute` and `python C:\TEST\win_uphy_hdmi_switch.py`.
 5. Connect KG277R to J6 HDMI; select 2560×1440 @ 144 Hz; with HS54 the **KG277R (NVIDIA High Definition Audio)** playback endpoint and the RT cores (DX12 FL 12_2 / Vulkan RT) appear as well.
