@@ -4,7 +4,7 @@
 
 **First public RT-core unlock on CMP 50HX (TU102): all 56 RT cores (TTU) enabled and verified under DXR and Vulkan ray tracing (HS54).**
 
-[Русская версия](README.ru.md)
+[Русская версия](README.md)
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
