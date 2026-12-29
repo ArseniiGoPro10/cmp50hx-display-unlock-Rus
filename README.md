@@ -8,7 +8,7 @@
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.4-tpc-sm-experiments)
+[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.5-tpc-test-efis)
 [![GPU](https://img.shields.io/badge/GPU-CMP%2050HX%20%2F%20TU102-76B900)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 [![HDMI](https://img.shields.io/badge/HDMI-2560%C3%971440%40144%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 
@@ -245,6 +245,8 @@ GPC4 выключен на четырёх уровнях: GPC (`0x21350` `OPT_GP
 Примечание по реальному DXR-бенчмарку (Bright Memory: Infinite Ray Tracing Benchmark, 2560×1440, RTX High, DLSS Performance): на чистой загрузке 58 SM один прогон дошёл до экрана результатов — 58 FPS (4037 кадров, средний 62,15 FPS; GPU 92–98 %, 220–225 Вт при лимите 225 Вт, пики до 250 Вт, до 83,3 °C); другой прогон в конце показал «GPU Crashed or D3D Device Removed» без события TDR в журнале Windows. На загрузке 60 SM (с TPC02) бенчмарк упал ещё на проверке GPU: Display Event 4101 / nvlddmkm Event 153. У платы CMP 50HX частично не распаяна силовая часть по сравнению с полной 2080 Ti (фазы/дроссели/банки/мосфеты), поэтому подозревается нестабильность под длительной нагрузкой ~225 Вт; это ещё не отделено окончательно от особенностей бенчмарка/выхода.
 
 Основной HS54 не изменён (56 SM + RT-ядра); все TPC-зонды — локальные одноразовые тесты через `BootNext`, в основной EFI не вшиты. Полная карта регистров, хэши зондов и результаты: `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`, `uefi/tpc_probes/README.md`; инструменты: `tools/rt_visual/`, `tools/dxr_map/`, `tools/cuda_check/`.
+
+> **⚠️ Экспериментальные тестовые EFI лежат в `uefi/tpc_probes/`** (готовые бинарники на базе HS54 — RT-ядра, вывод и звук включены): `EXPERIMENTAL_TPC01_GPC2TPC5_58SM.EFI` (58 SM, в наших тестах чистый), `EXPERIMENTAL_TPC02_GPC5TPC1_58SM.EFI` (58 SM, DXR-дефект ~3,9 %), `EXPERIMENTAL_TPC01_TPC02_60SM.EFI` (60 SM, оба, DXR-дефект). **ВНИМАНИЕ: это тестовые сборки — зонд может подвесить GPU, оставить без изображения, вызвать TDR/PF FLR/сбросы или оставить без вывода до восстановления стабильного EFI; сделайте бэкап `\EFI\50HX\50HXUNLK.EFI` и заранее продумайте, как его восстановить. Записи фьюзов/OTP/SPI нет; один TPC на загрузку; для повседневного использования верните `uefi/hs54/50HXUNLK_HS54.EFI` (стоковые 56 SM + RT-ядра).** Подробности и откат: `uefi/tpc_probes/README.md`.
 
 
 ---

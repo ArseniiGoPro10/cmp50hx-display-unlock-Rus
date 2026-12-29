@@ -8,7 +8,7 @@
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.4-tpc-sm-experiments)
+[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.5-tpc-test-efis)
 [![GPU](https://img.shields.io/badge/GPU-CMP%2050HX%20%2F%20TU102-76B900)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 [![HDMI](https://img.shields.io/badge/HDMI-2560%C3%971440%40144%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 
@@ -244,7 +244,9 @@ TPC01 isolation was verified live in Windows: GPC2 shadows/status all 0, GPC5 ba
 
 Real DXR benchmark note (Bright Memory: Infinite Ray Tracing Benchmark, 2560×1440, RTX High, DLSS Performance): on the clean 58 SM boot one run reached the results screen at 58 FPS (4037 frames, avg 62.15 FPS; GPU 92–98 %, 220–225 W at the 225 W power limit with peaks to 250 W, up to 83.3 °C); another run showed "GPU Crashed or D3D Device Removed" at the end without a Windows TDR event. On the 60 SM boot (TPC02 enabled) it crashed during GPU detection with Display Event 4101 / nvlddmkm Event 153. The CMP 50HX board has a partially unpopulated power-delivery section compared to a full 2080 Ti (missing phases/inductors/bulk caps/MOSFETs), so intermittent instability under sustained ~225 W load is suspected; not yet conclusively separated from benchmark/exit behavior.
 
-Main HS54 remains unchanged (56 SM + RT cores); all TPC probes were local one-shot `BootNext` tests and are not baked into the main EFI. Full register map, probe hashes and per-test results: `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`, `uefi/tpc_probes/README.md`; test tools: `tools/rt_visual/`, `tools/dxr_map/`, `tools/cuda_check/`.
+Main HS54 remains unchanged (56 SM + RT cores); all TPC probes are local one-shot `BootNext` tests and are not baked into the main EFI. Full register map, probe hashes and per-test results: `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`, `uefi/tpc_probes/README.md`; test tools: `tools/rt_visual/`, `tools/dxr_map/`, `tools/cuda_check/`.
+
+> **⚠️ Experimental test EFIs are shipped in `uefi/tpc_probes/`** (ready binaries built from HS54 — RT cores, display and audio included): `EXPERIMENTAL_TPC01_GPC2TPC5_58SM.EFI` (58 SM, clean in our tests), `EXPERIMENTAL_TPC02_GPC5TPC1_58SM.EFI` (58 SM, DXR defect ~3.9 %), `EXPERIMENTAL_TPC01_TPC02_60SM.EFI` (60 SM, both, DXR defect). **WARNING: test builds — a probe can hang the GPU, leave no display image, cause TDR/PF FLR/resets or leave you without video output until you restore the stable EFI; back up `\EFI\50HX\50HXUNLK.EFI` and know how to restore it before use. No fuse/OTP/SPI writes; one TPC per boot; restore `uefi/hs54/50HXUNLK_HS54.EFI` (stock 56 SM + RT cores) for daily use.** Details and rollback: `uefi/tpc_probes/README.md`.
 
 ---
 

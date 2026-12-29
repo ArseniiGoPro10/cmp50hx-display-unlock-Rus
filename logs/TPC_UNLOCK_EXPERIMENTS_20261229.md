@@ -93,6 +93,10 @@ Probe EFI SHA-256 (local experimental one-shot builds, not shipped in the repo):
 - On the clean 58 SM boot (TPC01 only), one run completed: 58 FPS at 2560×1440, RTX High, DLSS Performance (CSV: 4037 frames, avg 62.15 FPS, median 61.75); telemetry showed GPU 92–98 %, power 220–225 W (225 W limit, peaks up to 250 W), temperature up to 83.3 °C, SM clock 1545–1800 MHz. Another run on the same clean 58 SM boot showed the same "GPU Crashed or D3D Device Removed" dialog at the end without a Windows TDR event.
 - The CMP 50HX board has a stripped power-delivery section compared to a full RTX 2080 Ti (some VRM phases/inductors/bulk capacitors/MOSFETs unpopulated), so intermittent instability under sustained ~225 W RT load is suspected; this is not yet conclusively separated from benchmark/exit behavior. Further tests (lower power limit, stock 56 SM comparison) were not run.
 
+## Ready-to-use experimental EFI files
+
+The tested per-TPC builds are shipped in `../uefi/tpc_probes/` as `EXPERIMENTAL_TPC01_GPC2TPC5_58SM.EFI` (TPC01, 58 SM), `EXPERIMENTAL_TPC02_GPC5TPC1_58SM.EFI` (TPC02, 58 SM, DXR defect) and `EXPERIMENTAL_TPC01_TPC02_60SM.EFI` (both, 60 SM, DXR defect). All are HS54-based (RT cores/display/audio included), volatile, no OTP/SPI. **WARNING: test builds — a probe can hang the GPU, leave no image, cause TDR/PF FLR/reset or leave you without video output until you restore the stable `uefi/hs54/50HXUNLK_HS54.EFI`; back up `\EFI\50HX\50HXUNLK.EFI` before testing and restore HS54 afterwards.** Details/rollback: `../uefi/tpc_probes/README.md`.
+
 ## Test tools and evidence
 
 - `tools/rt_visual/` — 2K DXR visual test (magenta = unexpected miss), writes BMP and counts misses/fps.
