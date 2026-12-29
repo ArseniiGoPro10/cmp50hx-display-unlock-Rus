@@ -10,7 +10,7 @@
 [![GPU](https://img.shields.io/badge/GPU-CMP%2050HX%20%2F%20TU102-76B900)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 [![HDMI](https://img.shields.io/badge/HDMI-2560%C3%971440%40144%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 
-## Статус (28.12.2026)
+## Статус (29.12.2026)
 
 - ✅ **HDMI (J6) уже работает: 2560×1440 @ 144 Гц** на мониторе Titan Army KG277R, вывод идёт с CMP 50HX (TU102), оригинальный SPI VBIOS не тронут.
 - ✅ **HDMI-звук теперь тоже работает (HS52):** Windows видит **NVIDIA High Definition Audio** (PCI `10de:10f7` → кодек `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091`), активный и стандартный эндпоинт — **KG277R (NVIDIA High Definition Audio)**. Также появляются функции USB 3.1 (`10de:1ad6`) и UCSI (`10de:1ad7`).
