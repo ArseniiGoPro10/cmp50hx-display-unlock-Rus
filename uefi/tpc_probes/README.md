@@ -40,7 +40,7 @@ The probe must run before `hs49_step5b()` inside the HS54 HS48 post-sense block 
 
 ## Scripts
 
-- `patch_tpc01.py` ../..` — example generator that copies the HS54 build tree, inserts the probe block before `hs49_step5b()`, changes the log filename to `tpc_log.txt`, and renames the output EFI to a 12-character name (`TPC00001.EFI`) matching the path-length of `50HXUNLK.EFI` for the `Boot0003` clone.
+- `patch_tpc01.py`, `patch_tpc03.py`, `patch_tpc04.py`, `patch_tpc05.py`, `patch_tpc06.py`, `patch_tpc07.py`, `patch_tpc08.py` - generator scripts used for the probes (they assume an extracted HS54 build tree at `C:\TEST\hs54_main_build`; copy of the HS54 source from `uefi/hs54/`). Each copies the HS54 build tree, inserts its probe block before `hs49_step5b()`, and renames the output EFI to a 12-character name (`TPC0000N.EFI`) matching the path length of `50HXUNLK.EFI` for the `Boot0003` clone. `patch_tpc05.py`..`patch_tpc08.py` also switch the EFI log filename from `50hx_log.txt` to `tpc_log.txt` (TPC01/TPC03/TPC04 originally still wrote `50hx_log.txt`; TPC02 used the same pattern as TPC01 with the GPC5 registers from the table above).
 - One-shot deployment clones the `50HX Unlock` boot entry into `Boot0003` with path `\EFI\50HX\TPC0000N.EFI`, writes it to the ESP, sets `BootNext=0003`, then power-cycles; BootOrder and `\EFI\50HX\50HXUNLK.EFI` stay untouched.
 
 ## Results summary

@@ -208,7 +208,7 @@ After that Windows binds `PCI\VEN_10DE&DEV_10F7` (Microsoft HDAudBus) and codec 
 
 ## RT cores: how they were unlocked (HS54)
 
-The TU102 has 56 active SMs and one RT core (Tree Traversal Unit, TTU) per SM. On stock CMP 50HX the `OPT_SM_TTU_EN` fuse shadow at BAR0 `0x21168` reads `0` (GeForce TU102 cards read `1`), so the RT cores are disabled even though the driver can expose RT-related UI.
+The TU102 has 56 active SMs and one RT core (Tree Traversal Unit, TTU) per SM on stock CMP 50HX (58/60 SMs with the experimental TPCs from the section below — RT cores follow their SM). On stock CMP 50HX the `OPT_SM_TTU_EN` fuse shadow at BAR0 `0x21168` reads `0` (GeForce TU102 cards read `1`), so the RT cores are disabled even though the driver can expose RT-related UI.
 
 HS54 (`uefi/hs54/`) writes `0x21168 = 1` in the pre-OS payload while the gates are open and `EN_SW_OVERRIDE` (`0x21040`) = 1, then verifies readback: `[HS54] RT_TTU_EN old=00000000 new=00000001 EN=00000001`. It is volatile: reapplied every boot, no fuse/OTP burn, no SPI flash; `EN_SW_OVERRIDE` stays 1 as in HS51–HS53.
 
