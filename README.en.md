@@ -8,7 +8,7 @@
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.3-hs54-rt-unlocked)
+[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.4-tpc-sm-experiments)
 [![GPU](https://img.shields.io/badge/GPU-CMP%2050HX%20%2F%20TU102-76B900)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 [![HDMI](https://img.shields.io/badge/HDMI-2560%C3%971440%40144%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 
@@ -16,6 +16,7 @@
 
 - ✅ **HDMI (J6) is working right now: 2560×1440 @ 144 Hz** on Titan Army KG277R, driven by the CMP 50HX (TU102), with the original SPI VBIOS intact.
 - ✅ **RT cores unlocked (HS54):** all 56 RT cores (TTU) are enabled via the volatile `OPT_SM_TTU_EN` shadow `0x21168 = 1`. Verified by DXDIAG Feature Level 12_2, Vulkan ray-tracing extensions (`VK_KHR_ray_query`, `VK_KHR_ray_tracing_pipeline`, `VK_KHR_acceleration_structure`, `VK_NV_ray_tracing`), and a ray-query stress test: 4.19B rays in 0.556 s (~7.54 G ray/s), 167.8B rays in 22.57 s (~7.43 G ray/s), all hits correct, GPU 100 %, 49→63 °C, no errors. Also verified with a D3D12 DXR test (`tools/dxr_probe`): Feature Level 12_2, `RaytracingTier = 20`, RTPSO + `DispatchRays` 2,097,152,000 rays in 0.4035 s (5.20 G ray/s), all hits correct (92→147 W, 49.5→55.2 °C). No fuse/SPI writes — volatile. Public search (2026-12-29) found no earlier verified RT-core unlock on CMP 50HX — previous public RT-core unlock was only for CMP 40HX (TU106).
+- ✅ **Dead TPC/SM unlock experiments (HS54-based one-shot UEFI probes, local):** two of the eight fused-off TPCs were re-enabled individually with volatile fuse-shadow writes. **TPC01 (GPC2 TPC5)** is a clean win: SM 56 → 58, CUDA/DXR/Vulkan all exact, 2K DXR visual test 0 missing pixels, ~+3.7 % speed. **TPC02 (GPC5 TPC1)** also enables (+2 SM) and passes CUDA/Vulkan, but DXR `TraceRay` drops ~3.9 % of rays deterministically (8×8 tiles, frequency-independent 600–1800 MHz). **GPC4 (6 TPC / 12 SM)** is not reachable: after clearing GPC + PES + TPC shadows, `GR_TOPO`/`RING_ENUM_GPC` stay at 5 GPCs and Windows boot fails with PF FLR. Main HS54 remains unchanged (56 SM + RT cores); probes are one-shot and volatile.
 - ✅ **HDMI audio now works too (HS53, dynamic BAR relay; included in HS54):** Windows sees **NVIDIA High Definition Audio** (PCI `10de:10f7` → codec `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091`) with the active and default endpoint **KG277R (NVIDIA High Definition Audio)**. The GPU's USB 3.1 (`10de:1ad6`) and UCSI (`10de:1ad7`) functions are exposed as well.
 - 🚧 **Work in progress: DisplayPort (J3 / DP 1.4)** — parts are ordered / on the way; the next display goal is **2K 245 Hz** (KG277R overclock mode), which requires populating the J3 DP connector and its DP BOM, plus the IFPE PHY bias resistor **R1368 (1 kΩ, `IFPEF_RSET`)**. J6 HDMI already gives a working interim 2K 144 Hz output (with HDMI audio).
 
@@ -176,7 +177,7 @@ powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 
 ## Roadmap / future work
 
-- **After J3 DisplayPort (2K 245 Hz) is done — SM unlock experiments:** the TU102 has 72 SMs; 16 SMs (8 TPCs, including GPC4) are fused off on CMP 50HX. Plan: in one-shot HS BootNext probes (volatile fuse-shadow overrides only, no OTP/SPI writes), re-enable **one TPC at a time**, boot, check `nvidia-smi`/GPU-Z SM count and run a short CUDA stress test. A truly defective TPC will hang/TDR and the next power cycle returns to normal HS54; any live ones would add SMs (e.g. 56 → 58 → 60…).
+- **Dead TPC / SM unlock experiments (done 2026-12-29):** see the section above and `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`. Out of 8 fused-off TPCs (16 SM): GPC2 TPC5 is clean (+2 SM, 58 SM); GPC5 TPC1 enables (+2 SM) but has a deterministic DXR defect (~3.9 % missed rays, frequency-independent); GPC4 (6 TPC, 12 SM) is unreachable via volatile shadows because `GR_TOPO`/`RING_ENUM_GPC` stay latched at 5 active GPCs (needs VBIOS/DevInit/GSP or fuse/glitch-level work). Both working TPCs together = 60 SM (+3.8–3.9 % speed, DXR ~3.9 % miss). Not baked into main HS54.
 - **USB-C port (hardware mod candidate):** the PG150 PCB is the full RTX 2080 Ti layout and the boardview has the USB-C connector footprint `CON_USB_024_SMT_RA_F_100X096_B` plus `USBC_VBUS`, `USB_CC1/CC2`, `5V_VCONN`, `PS_USBC_*` nets — just unpopulated. HS54/HS53 already exposes `10de:1ad6` (USB 3.1 xHCI) and `10de:1ad7` (UCSI), so with connector + BOM soldered USB-C could work; BOM/feasibility to be checked from boardview when desired.
 - **Optional HDCP / DRM test:** our Stage A2 keys disable HDCP (`RmDisableHdcp22=1` etc.); removing them may enable protected playback for DRM streaming (may fail if CMP lacks HDCP keys). Does not affect games/HDR otherwise.
 - **Optional PCIe Gen3 / ReBAR research** (Gen2 x16 already works): earlier HS revisions already cleared the Gen3 shadows (`0x21250`, `0x2157C`, `0x21580`) and set Gen3 link policy, but the link still trained at Gen2, so further Gen3 work needs deeper fuse/strap research (earlier attempts to catch the fuse-programming window with the **RP2350A** glitch rig — NVVDD/PWMVID dips around PEX_RST release — and direct fuse burn/append attempts did not succeed either).
@@ -223,6 +224,27 @@ Verified on the test unit (2026-12-29):
 - Display (J6 HDMI 2560×1440 @ 144 Hz) and HDMI audio unchanged.
 
 Evidence: `logs/RT_UNLOCK_STRESS_20261229.md`, `logs/hs54_rt_probe_log_20261229.txt`; test sources in `tools/rt_stress/`, `tools/dxr_probe/`, `tools/d3d12_caps/`.
+
+## Dead TPC / SM unlock experiments (one-shot UEFI probes, 2026-12-29)
+
+CMP 50HX has 56 SM = 28 TPC active; a full TU102 is 6 GPC × 6 TPC × 2 SM = 72 SM. The 8 fused-off TPCs are GPC2 TPC5 (`0x21C40 = 0x20`), GPC4 TPC0..TPC5 (`0x21C48 = 0x3F`; whole GPC4 disabled at GPC + PES + TPC layers) and GPC5 TPC1 (`0x21C4C = 0x02`).
+
+Using one-shot UEFI probes built from HS54 (volatile shadow writes while the gates are open and `EN_SW_OVERRIDE = 1`, no fuse/OTP/SPI writes, one TPC per boot, separate `tpc_log.txt` log), two dead TPCs were re-enabled individually:
+
+| Probe | Target | Shadow registers cleared | Result |
+|---|---|---|---|
+| TPC01 | GPC2 TPC5 | `0x21768`, `0x215F4`, `0x21840` bit 5 → 0 (status `0x21C40` → 0) | SM **56 → 58**, clean: CUDA deep tests 0 errors, Vulkan ray-query 4.194B rays `hits == total`, DXR 2.097B rays `hits == total`, 2K visual DXR test 0 missing pixels, ~+3.7 % fps |
+| TPC02 | GPC5 TPC1 | `0x21774`, `0x214CC`, `0x2184C` bit 1 → 0 (status `0x21C4C` → 0) | SM **56 → 58**; CUDA/Vulkan clean, but DXR `TraceRay` loses ~3.9 % hits deterministically (two 8×8 tiles in 64×64 map; independent of 600–1800 MHz SM clock) |
+| TPC03–TPC07 | GPC4 TPC0..TPC5 | GPC `0x21350` / `0x215C4` / `0x2122C` bit 4; PES `0x21690` / `0x21694` / `0x21698` bits 12–14; TPC `0x21770` / `0x214C4` / `0x21564` | Not reachable: GPC/PES/TPC statuses clear to 0, but `GR_TOPO 0x409604` stays `0x0A050005` (`GPC_COUNT = 5`) and `RING_ENUM_GPC 0x120078` stays `5`; Windows boot with a coherent GPC4 + PES0 + TPC0+TPC1 slice fails with `nvlddmkm` Event 14 PF FLR (no image, next boot returns to HS54) |
+| TPC08 | TPC01 + TPC02 | both TPCs cleared | SM **60**; CUDA clean, Vulkan exact, DXR hits ≈96.2 %; DXR/Vulkan/visual throughput +3.8–3.9 % vs 58 SM |
+
+GPC4 is disabled at four layers: GPC (`0x21350` `OPT_GPC_DISABLE`, `0x215C4` `OPT_GPC_DEFECTIVE`, `0x2122C` `GPC_DISABLE_CP`, `0x2181C` `CTRL_OPT_GPC`), PES (`0x21690` `PES_DISABLE`, `0x21694` `PES_DISABLE_CP`, `0x21698` `PES_DEFECTIVE`; 3 bits per GPC, GPC4 = bits 12–14), TPC (`0x21770` `OPT_TPC_GPC4_DISABLE`, `0x214C4` `TPC_GPC4_DISABLE_CP`, `0x21564` `TPC_GPC4_DEFECTIVE`, `0x21848` `CTRL_OPT_TPC_GPC4`) and read-only statuses (`0x21C1C`, `0x21DCC`, `0x21C48`). After clearing them the statuses report 6 GPCs / 3 PES / 6 TPCs, but `GR_TOPO`/`RING_ENUM_GPC` remain at 5 active GPCs and the GPU fails Windows initialization. Whole-GPC topology is latched at reset/DevInit; reaching GPC4 would require a VBIOS/DevInit/GSP change or fuse/glitch-level work, not volatile shadows.
+
+TPC01 isolation was verified live in Windows: GPC2 shadows/status all 0, GPC5 baseline `0x02`, GPC4 `0x3F`, SM = 58; TPC02 boot similarly had GPC5 cleared and GPC2 baseline `0x20` (SM = 58, not 60). Tests on `tools/rt_visual` (2K DXR visual), `tools/dxr_map` (per-pixel hit map), `tools/cuda_check` (CUDA correctness) and `tools/rt_stress` (Vulkan ray-query). Comparison image: `media/tpc_visual_crop_58_vs_60.png` (left = clean 58 SM, right = 60 SM with TPC02 — magenta marks missing rays in the test only).
+
+Real DXR benchmark note (Bright Memory: Infinite Ray Tracing Benchmark, 2560×1440, RTX High, DLSS Performance): on the clean 58 SM boot one run reached the results screen at 58 FPS (4037 frames, avg 62.15 FPS; GPU 92–98 %, 220–225 W at the 225 W power limit with peaks to 250 W, up to 83.3 °C); another run showed "GPU Crashed or D3D Device Removed" at the end without a Windows TDR event. On the 60 SM boot (TPC02 enabled) it crashed during GPU detection with Display Event 4101 / nvlddmkm Event 153. The CMP 50HX board has a partially unpopulated power-delivery section compared to a full 2080 Ti (missing phases/inductors/bulk caps/MOSFETs), so intermittent instability under sustained ~225 W load is suspected; not yet conclusively separated from benchmark/exit behavior.
+
+Main HS54 remains unchanged (56 SM + RT cores); all TPC probes were local one-shot `BootNext` tests and are not baked into the main EFI. Full register map, probe hashes and per-test results: `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`, `uefi/tpc_probes/README.md`; test tools: `tools/rt_visual/`, `tools/dxr_map/`, `tools/cuda_check/`.
 
 ---
 
@@ -406,6 +428,12 @@ Note that a greyed-out control is an NVIDIA App/driver feature gate, not a hardw
 
 **Not covered by these screenshots (unverified):** the Alt+Z overlay (ShadowPlay / Instant Replay / game filters / Ansel), NVIDIA Broadcast, driver update check, and per-game optimal settings.
 
+### Dead TPC DXR comparison (58 SM clean vs 60 SM with TPC02)
+
+![2K DXR visual test crop: left = clean 58 SM (TPC01), right = 60 SM (TPC01+TPC02) with magenta miss tiles](media/tpc_visual_crop_58_vs_60.png)
+
+*`tools/rt_visual` 2560×1440 DXR `TraceRay` test. Left: TPC01 only (58 SM) — 0 missing pixels. Right: TPC01 + TPC02 (60 SM) — ~3.9 % pixels return miss; in this test misses are painted magenta (games would show missing reflections/shadows instead). Full miss mask: `media/tpc_visual_diff_mask_60.png`.*
+
 ### Hardware photos
 
 **Card front / cooler**
@@ -431,6 +459,8 @@ Note that a greyed-out control is an NVIDIA App/driver feature gate, not a hardw
 - `logs/fresh_hs_log.txt` — HS51 log: 7 gates open/closed, PMGR `E5C8=1`, DispPLL lock in EFI, PDISP alive.
 - `logs/hs54_rt_probe_log_20261229.txt` — HS54 RT unlock boot log (`[HS54] RT_TTU_EN old=00000000 new=00000001 EN=00000001`).
 - `logs/RT_UNLOCK_STRESS_20261229.md` — RT unlock + verification evidence: public-status check, DXDIAG FL 12_2, D3D12/DXR caps and `DispatchRays` (2.097B rays, 5.20 G ray/s, 147 W), Vulkan RT extensions and ray-query stress (4.19B/167.8B rays, monitoring), driver restriction check.
+- `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md` — dead TPC/SM experiments: GPC2 TPC5 clean (+2 SM), GPC5 TPC1 DXR defect (+2 SM), GPC4 unreachable (GR/ring topology latched), 60 SM both-TPC results, real Bright Memory RT benchmark note.
+- `uefi/tpc_probes/README.md` — TPC probe register map and generator scripts; `tools/rt_visual/`, `tools/dxr_map/`, `tools/cuda_check/` — visual DXR, per-pixel DXR map and CUDA correctness tests.
 - `logs/hs53_audio_probe_log_20261229.txt` — HS53 dynamic relay boot log (`[HS53]` lines: `PASS=1 ROOT_FOUND=1 bus=0 dev=1 fn=0`, `HOLE=f3000000`, `ROOT_MEM old=f6f0f600 new=f4f0f300`, `fn0_bar0=f3000000 fn1_bar0=f4000000`).
 - `logs/hs52_audio_probe_log_20261229.txt` — earlier HS52 hardcoded relay boot log (`[AUDIO2]` lines: `0x8A15C=0xF`, `fn1=10f710de`, `root_mem=e7f0e600`, `fn0_bar0=e6000000`, `fn1_bar0=e7000000`).
 - `logs/AUDIO_UNLOCK_20261229.md` — HDMI audio unlock summary and Windows device/endpoint evidence.

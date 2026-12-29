@@ -8,7 +8,7 @@
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.3-hs54-rt-unlocked)
+[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.4-tpc-sm-experiments)
 [![GPU](https://img.shields.io/badge/GPU-CMP%2050HX%20%2F%20TU102-76B900)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 [![HDMI](https://img.shields.io/badge/HDMI-2560%C3%971440%40144%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 
@@ -16,6 +16,7 @@
 
 - ✅ **HDMI (J6) уже работает: 2560×1440 @ 144 Гц** на мониторе Titan Army KG277R, вывод идёт с CMP 50HX (TU102), оригинальный SPI VBIOS не тронут.
 - ✅ **RT-ядра разблокированы (HS54):** все 56 RT-ядер (TTU) включены через волатильную тень `OPT_SM_TTU_EN` — `0x21168 = 1`. Подтверждено: DXDIAG Feature Level 12_2, Vulkan RT-расширения (`VK_KHR_ray_query`, `VK_KHR_ray_tracing_pipeline`, `VK_KHR_acceleration_structure`, `VK_NV_ray_tracing`) и ray-query стресс-тест: 4,19 млрд лучей за 0,556 с (~7,54 млрд лучей/с), 167,8 млрд лучей за 22,57 с (~7,43 млрд лучей/с), все попадания корректны, GPU 100 %, 49→63 °C, ошибок нет. Также проверено тестом D3D12 DXR (`tools/dxr_probe`): Feature Level 12_2, `RaytracingTier = 20`, RTPSO + `DispatchRays` 2 097 152 000 лучей за 0,4035 с (5,20 млрд лучей/с), все попадания корректны (92→147 Вт, 49,5→55,2 °C). Без записи фьюзов/SPI — волатильно. Поиск по публичным источникам (29.12.2026) не нашёл более раннего подтверждённого разлока RT-ядер на CMP 50HX — до этого публичный разлок RT был только у CMP 40HX (TU106).
+- ✅ **Эксперименты по разлоку мёртвых TPC/SM (одноразовые UEFI-зонды на базе HS54, локально):** два из восьми fused-off TPC включены по одному вольтажными тенями фьюзов. **TPC01 (GPC2 TPC5)** — чистый результат: SM 56 → 58, CUDA/DXR/Vulkan без ошибок, 2K DXR визуальный тест 0 пропущенных пикселей, ~+3,7 % скорости. **TPC02 (GPC5 TPC1)** тоже включается (+2 SM) и проходит CUDA/Vulkan, но DXR `TraceRay` детерминированно теряет ~3,9 % лучей (8×8-тайлы, не зависит от частоты 600–1800 МГц). **GPC4 (6 TPC / 12 SM)** недоступен: после снятия теней GPC + PES + TPC статусы обнуляются, но `GR_TOPO`/`RING_ENUM_GPC` остаются на 5 GPC, и загрузка Windows падает с PF FLR. Основной HS54 не изменён (56 SM + RT-ядра); зонды одноразовые и волатильные.
 - ✅ **HDMI-звук теперь тоже работает (HS53, динамический BAR-relay; входит в HS54):** Windows видит **NVIDIA High Definition Audio** (PCI `10de:10f7` → кодек `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091`), активный и стандартный эндпоинт — **KG277R (NVIDIA High Definition Audio)**. Также появляются функции USB 3.1 (`10de:1ad6`) и UCSI (`10de:1ad7`).
 - 🚧 **В работе: DisplayPort (J3 / DP 1.4)** — детали заказаны / в пути; следующая цель по дисплею **2K 245 Гц** (OC-режим KG277R), для неё нужны разъём J3, DP BOM и bias-резистор IFPE PHY **R1368 (1 кОм, `IFPEF_RSET`)**. J6 HDMI уже даёт рабочий промежуточный вывод 2K 144 Гц (со звуком).
 
@@ -176,7 +177,7 @@ powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 
 ## Планы / будущие задачи
 
-- **После J3 DisplayPort (2K 245 Гц) — эксперименты по разлоку SM:** у TU102 72 SM; на CMP 50HX отключены 16 SM (8 TPC, включая GPC4). План: в одноразовых HS-пробах через BootNext (только волатильные переопределения теней фьюзов, без записи OTP/SPI) включать **по одному TPC**, загружаться, проверять число SM в `nvidia-smi`/GPU-Z и гонять короткий CUDA-стресс. Реально битый TPC даст зависание/TDR, и следующий power cycle вернёт обычный HS54; живые TPC добавят SM (56 → 58 → 60…).
+- **Эксперименты по разлоку мёртвых TPC/SM (выполнено 29.12.2026):** см. раздел выше и `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`. Из 8 fused-off TPC (16 SM): GPC2 TPC5 чистый (+2 SM, 58 SM); GPC5 TPC1 включается (+2 SM), но имеет детерминированный DXR-дефект (~3,9 % пропущенных лучей, не зависит от частоты); GPC4 (6 TPC, 12 SM) недоступен через волатильные тени — `GR_TOPO`/`RING_ENUM_GPC` защёлкнуты на 5 GPC (нужен уровень VBIOS/DevInit/GSP или fuse/глитч). Оба рабочих TPC вместе = 60 SM (+3,8–3,9 % скорости, DXR ~3,9 % промахов). В основной HS54 не вшито.
 - **USB-C порт (кандидат на аппаратный мод):** плата PG150 — это полный layout RTX 2080 Ti; в boardview есть футпринт USB-C `CON_USB_024_SMT_RA_F_100X096_B` и цепи `USBC_VBUS`, `USB_CC1/CC2`, `5V_VCONN`, `PS_USBC_*` — просто не распаяно. HS54/HS53 уже открывает `10de:1ad6` (USB 3.1 xHCI) и `10de:1ad7` (UCSI), так что после запайки разъёма и обвязки USB-C может заработать; BOM/осуществимость проверить по boardview при желании.
 - **Опционально HDCP / DRM:** в ключах Stage A2 HDCP отключён (`RmDisableHdcp22=1` и т.п.); если убрать — может заработать защищённое воспроизведение в DRM-стримингах (может не сработать, если на CMP нет HDCP-ключей). На игры/HDR иначе не влияет.
 - **Опционально PCIe Gen3 / ReBAR** (Gen2 x16 уже работает): в прошлых ревизиях HS тени Gen3 (`0x21250`, `0x2157C`, `0x21580`) уже обнуляли и выставляли Gen3-политику, но линк всё равно тренировался на Gen2 — для дальнейшего Gen3 нужно более глубокое исследование фьюзов/страпов (попытки поймать окно прожига с помощью глитч-стенда на **RP2350A** — провалы NVVDD/PWMVID вокруг release PEX_RST — и прямые попытки прожига/дописывания фьюзов тоже не увенчались успехом).
@@ -223,6 +224,28 @@ HS54 (`uefi/hs54/`) пишет `0x21168 = 1` в pre-OS payload, пока гей�
 - Вывод (J6 HDMI 2560×1440 @ 144 Гц) и HDMI-звук без изменений.
 
 Доказательства: `logs/RT_UNLOCK_STRESS_20261229.md`, `logs/hs54_rt_probe_log_20261229.txt`; исходники тестов в `tools/rt_stress/`, `tools/dxr_probe/`, `tools/d3d12_caps/`.
+
+## Эксперименты по разлоку мёртвых TPC/SM (одноразовые UEFI-зонды, 29.12.2026)
+
+У CMP 50HX активны 56 SM = 28 TPC; полный TU102 — 6 GPC × 6 TPC × 2 SM = 72 SM. Восемь fused-off TPC: GPC2 TPC5 (`0x21C40 = 0x20`), GPC4 TPC0..TPC5 (`0x21C48 = 0x3F`; весь GPC4 выключен на уровнях GPC + PES + TPC) и GPC5 TPC1 (`0x21C4C = 0x02`).
+
+Одноразовыми UEFI-зондами на базе HS54 (вольтажные записи теней при открытых гейтах и `EN_SW_OVERRIDE = 1`, без записи фьюзов/OTP/SPI, один TPC на загрузку, отдельный лог `tpc_log.txt`) два мёртвых TPC включены по отдельности:
+
+| Зонд | Цель | Очищенные тени | Результат |
+|---|---|---|---|
+| TPC01 | GPC2 TPC5 | `0x21768`, `0x215F4`, `0x21840` бит 5 → 0 (статус `0x21C40` → 0) | SM **56 → 58**, чисто: CUDA-тесты 0 ошибок, Vulkan ray-query 4,194 млрд лучей `hits == total`, DXR 2,097 млрд лучей `hits == total`, 2K визуальный DXR-тест 0 пропущенных пикселей, ~+3,7 % fps |
+| TPC02 | GPC5 TPC1 | `0x21774`, `0x214CC`, `0x2184C` бит 1 → 0 (статус `0x21C4C` → 0) | SM **56 → 58**; CUDA/Vulkan чистые, но DXR `TraceRay` стабильно теряет ~3,9 % попаданий (два 8×8-тайла в карте 64×64; не зависит от частоты SM 600–1800 МГц) |
+| TPC03–TPC07 | GPC4 TPC0..TPC5 | GPC `0x21350` / `0x215C4` / `0x2122C` бит 4; PES `0x21690` / `0x21694` / `0x21698` биты 12–14; TPC `0x21770` / `0x214C4` / `0x21564` | Недоступен: статусы GPC/PES/TPC обнуляются, но `GR_TOPO 0x409604` остаётся `0x0A050005` (`GPC_COUNT = 5`), `RING_ENUM_GPC 0x120078` = `5`; загрузка Windows с когерентным срезом GPC4 + PES0 + TPC0+TPC1 падает с `nvlddmkm` Event 14 PF FLR (нет изображения, следующий старт — HS54) |
+| TPC08 | TPC01 + TPC02 | очищены оба TPC | SM **60**; CUDA чисто, Vulkan точно, DXR hits ≈96,2 %; DXR/Vulkan/визуальный тест +3,8–3,9 % к 58 SM |
+
+GPC4 выключен на четырёх уровнях: GPC (`0x21350` `OPT_GPC_DISABLE`, `0x215C4` `OPT_GPC_DEFECTIVE`, `0x2122C` `GPC_DISABLE_CP`, `0x2181C` `CTRL_OPT_GPC`), PES (`0x21690` `PES_DISABLE`, `0x21694` `PES_DISABLE_CP`, `0x21698` `PES_DEFECTIVE`; по 3 бита на GPC, GPC4 = биты 12–14), TPC (`0x21770`, `0x214C4`, `0x21564`, `0x21848`) и read-only статусы (`0x21C1C`, `0x21DCC`, `0x21C48`). После их снятия статусы показывают 6 GPC / 3 PES / 6 TPC, но `GR_TOPO`/`RING_ENUM_GPC` остаются на 5 GPC, и инициализация GPU в Windows падает. Топология GPC защёлкивается на reset/DevInit; для GPC4 нужен уровень VBIOS/DevInit/GSP или fuse/глитч, а не волатильные тени.
+
+Изоляция TPC01 проверена живьём в Windows: тени/статус GPC2 = 0, GPC5 baseline `0x02`, GPC4 `0x3F`, SM = 58; на загрузке TPC02 аналогично GPC5 очищен, GPC2 baseline `0x20` (SM = 58, не 60). Тесты: `tools/rt_visual` (2K DXR визуальный), `tools/dxr_map` (карта попаданий по пикселям), `tools/cuda_check` (корректность CUDA), `tools/rt_stress` (Vulkan ray-query). Картинка сравнения: `media/tpc_visual_crop_58_vs_60.png` (слева чистые 58 SM, справа 60 SM с TPC02 — розовый только в тесте помечает пропущенные лучи).
+
+Примечание по реальному DXR-бенчмарку (Bright Memory: Infinite Ray Tracing Benchmark, 2560×1440, RTX High, DLSS Performance): на чистой загрузке 58 SM один прогон дошёл до экрана результатов — 58 FPS (4037 кадров, средний 62,15 FPS; GPU 92–98 %, 220–225 Вт при лимите 225 Вт, пики до 250 Вт, до 83,3 °C); другой прогон в конце показал «GPU Crashed or D3D Device Removed» без события TDR в журнале Windows. На загрузке 60 SM (с TPC02) бенчмарк упал ещё на проверке GPU: Display Event 4101 / nvlddmkm Event 153. У платы CMP 50HX частично не распаяна силовая часть по сравнению с полной 2080 Ti (фазы/дроссели/банки/мосфеты), поэтому подозревается нестабильность под длительной нагрузкой ~225 Вт; это ещё не отделено окончательно от особенностей бенчмарка/выхода.
+
+Основной HS54 не изменён (56 SM + RT-ядра); все TPC-зонды — локальные одноразовые тесты через `BootNext`, в основной EFI не вшиты. Полная карта регистров, хэши зондов и результаты: `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`, `uefi/tpc_probes/README.md`; инструменты: `tools/rt_visual/`, `tools/dxr_map/`, `tools/cuda_check/`.
+
 
 ---
 
@@ -361,6 +384,8 @@ Replay волатилен: ребут/сброс драйвера возвращ
 - `logs/fresh_hs_log.txt` — HS51: 7 гейтов open/closed, PMGR `E5C8=1`, DispPLL lock в EFI, PDISP alive.
 - `logs/hs54_rt_probe_log_20261229.txt` — лог разлока RT в HS54 (`[HS54] RT_TTU_EN old=00000000 new=00000001 EN=00000001`).
 - `logs/RT_UNLOCK_STRESS_20261229.md` — доказательства разлока RT и проверок: публичный статус, DXDIAG FL 12_2, D3D12/DXR caps и `DispatchRays` (2,097 млрд лучей, 5,20 млрд лучей/с, 147 Вт), Vulkan RT-расширения и ray-query стресс (4,19/167,8 млрд лучей, мониторинг), проверка ограничений драйвера.
+- `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md` — эксперименты с мёртвыми TPC/SM: GPC2 TPC5 чистый (+2 SM), GPC5 TPC1 DXR-дефект (+2 SM), GPC4 недоступен (топология GR/ring защёлкнута), результаты 60 SM с обоими TPC, примечание по реальному RT-бенчмарку Bright Memory.
+- `uefi/tpc_probes/README.md` — карта регистров TPC-зондов и скрипты-генераторы; `tools/rt_visual/`, `tools/dxr_map/`, `tools/cuda_check/` — визуальный DXR-тест, карта попаданий DXR и CUDA-тесты корректности.
 - `logs/hs53_audio_probe_log_20261229.txt` — лог динамического relay HS53 (строки `[HS53]`: `PASS=1 ROOT_FOUND=1 bus=0 dev=1 fn=0`, `HOLE=f3000000`, `ROOT_MEM old=f6f0f600 new=f4f0f300`, `fn0_bar0=f3000000 fn1_bar0=f4000000`).
 - `logs/hs52_audio_probe_log_20261229.txt` — ранний лог HS52 с фиксированным relay (строки `[AUDIO2]`: `0x8A15C=0xF`, `fn1=10f710de`, `root_mem=e7f0e600`, `fn0_bar0=e6000000`, `fn1_bar0=e7000000`).
 - `logs/AUDIO_UNLOCK_20261229.md` — сводка по разлоку HDMI-звука и доказательства (устройства/эндпоинт Windows).
@@ -422,6 +447,12 @@ Replay волатилен: ребут/сброс драйвера возвращ
 Важно: серый контрол — это гейт NVIDIA App/драйвера по фиче, а не приговор железу. Эта карта уже показывает кучу вещей (замещение DLSS, RTX Video Super Resolution, DSR, авто-тюнинг), которых у стокового CMP обычно нет, а часть серых пунктов может быть просто отсечена приложением по поколению GPU.
 
 **Чего на этих скриншотах нет (не проверено):** оверлей Alt+Z (ShadowPlay / Instant Replay / игровые фильтры / Ansel), NVIDIA Broadcast, проверка обновлений драйвера и оптимальные настройки для игр.
+
+### Сравнение DXR-теста: 58 SM (чистый TPC01) vs 60 SM (с TPC02)
+
+![Фрагмент 2K DXR визуального теста: слева чистые 58 SM (TPC01), справа 60 SM (TPC01+TPC02) с розовыми тайлами-промахами](media/tpc_visual_crop_58_vs_60.png)
+
+*DXR `TraceRay` тест `tools/rt_visual`, 2560×1440. Слева: только TPC01 (58 SM) — 0 пропущенных пикселей. Справа: TPC01 + TPC02 (60 SM) — ~3,9 % пикселей получают miss; в тесте они покрашены в розовый (в играх это были бы пропавшие отражения/тени). Полная маска промахов: `media/tpc_visual_diff_mask_60.png`.*
 
 ### Фото железа
 
