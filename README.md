@@ -44,7 +44,7 @@
 | Плата | на базе PG150 (CMP) |
 | Монитор | Titan Army KG277R, 27" 2560×1440, 200 Гц нативно, 245 Гц OC, HDMI 2.0b + DP 1.4 |
 | Драйвер | 621.47 / `32.0.16.2147` (с patch device-ID для CMP; display-патчей нет) |
-| Результат | **2560×1440 @ 144 Гц по HDMI (J6)** + **HDMI-звук** (KG277R — NVIDIA High Definition Audio); PCIe Gen2 x16 (перетренировывается при логоне задачей `50HX Gen2 Auto`; GPU-Z показывает 2.0, nvidia-smi может показать Current 1 в простое); FP32 ~13,3 TFLOPS, Tensor FP16 ~212,6 TFLOPS |
+| Результат | **2560×1440 @ 144 Гц по HDMI (J6)** + **HDMI-звук** (KG277R — NVIDIA High Definition Audio); PCIe Gen2 x16 (перетренировывается при логоне задачей `50HX Gen2 Auto`; GPU-Z показывает 2.0, nvidia-smi может показать Current 1 в простое); FP32 ~13,3 TFLOPS (на ~1,86 ГГц; потолок 15,0 TFLOPS на 2,1 ГГц), FP16 Tensor (dense) ~106,8 TFLOPS (теоретически ~120,4 на 2,1 ГГц) |
 
 ### Игры: первая короткая проверка (неполный тест)
 
@@ -128,7 +128,7 @@
    - Ставит `0x611754: 0xA0000000 → 0xA2000001` (PADLINK_F switch mode = HDMI).
 
 5. **Связанное: Gen2 + compute-разлок** (`windows/win_gen2_kick.py`)
-   - Gen2 x16 + волатильный SS0/SS1 compute-разлок (FP32 ~13,3 TFLOPS, Tensor FP16 ~212,6 TFLOPS). Дисплей работает и без него, но карта иначе остаётся на Gen1 и с урезанными SM_SPEED_SELECT. На тестовом экземпляре задача `50HX Gen2 Auto` запускает его автоматически при каждом старте Windows.
+   - Gen2 x16 + волатильный SS0/SS1 compute-разлок: FP32 ~13,3 TFLOPS и FP16 Tensor dense ~106,8 TFLOPS при ~1,86 ГГц (теоретические потолки на 2,1 ГГц: 15,0 / 120,4 TFLOPS); FP16 на CUDA-ядрах ~26,9 TFLOPS. Дисплей работает и без него, но карта иначе остаётся на Gen1 и с урезанными SM_SPEED_SELECT. На тестовом экземпляре задача `50HX Gen2 Auto` запускает его автоматически при каждом старте Windows.
    - `windows/win_pdisp_v2_read_fixed.py` и `win_hdmi_extra_probe.py` — read-only диагностика.
 
 ### Быстрый порядок установки

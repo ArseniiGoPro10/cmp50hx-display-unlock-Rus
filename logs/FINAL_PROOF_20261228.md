@@ -8,7 +8,7 @@
 - Display: **2560×1440 @ 143/144 Hz** on NVIDIA
 - Active monitor: `KG277R` on NVIDIA instance `DISPLAY\TTR91E8\5&2e14c20b&0&UID4352`
 - `nvidia-smi`: `display_active = Enabled`
-- CUDA benchmark: 56 SMs, FP32 13.325 TFLOPS, Tensor WMMA FP16 212.606 TFLOPS (after SS0/SS1 unlock)
+- CUDA benchmark: 56 SMs, FP32 13.325 TFLOPS, Tensor WMMA FP16 106.8 TFLOPS dense (corrected 2026-12-29: the earlier 212.606 number was 2x double-counted; theoretical dense 56 SM = 106.7 TFLOPS at ~1.86 GHz, 120.4 at 2.1 GHz)
 
 ## Effective software chain
 

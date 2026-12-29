@@ -44,7 +44,7 @@ The final working path is a combination of:
 | Board | PG150-based CMP |
 | Monitor | Titan Army KG277R, 27" 2560×1440, native 200 Hz, OC 245 Hz, HDMI 2.0b + DP 1.4 |
 | Driver | 621.47 / `32.0.16.2147` (device-ID-patched for CMP; no display patches) |
-| Result | **2560×1440 @ 144 Hz over HDMI (J6)** + **HDMI audio** (KG277R — NVIDIA High Definition Audio); PCIe Gen2 x16 (retrained at logon by `50HX Gen2 Auto`; GPU-Z shows 2.0, nvidia-smi may sample Current 1 at idle); FP32 ~13.3 TFLOPS, Tensor FP16 ~212.6 TFLOPS |
+| Result | **2560×1440 @ 144 Hz over HDMI (J6)** + **HDMI audio** (KG277R — NVIDIA High Definition Audio); PCIe Gen2 x16 (retrained at logon by `50HX Gen2 Auto`; GPU-Z shows 2.0, nvidia-smi may sample Current 1 at idle); FP32 ~13.3 TFLOPS (at ~1.86 GHz; 15.0 TFLOPS ceiling at 2.1 GHz), FP16 Tensor (dense) ~106.8 TFLOPS (theoretical ~120.4 at 2.1 GHz) |
 
 ### Gaming: first short check (incomplete)
 
@@ -128,7 +128,7 @@ This is the exact set of parts and software needed to reproduce the working **J6
    - Sets `0x611754: 0xA0000000 → 0xA2000001` (PADLINK_F switch mode = HDMI).
 
 5. **Related: Gen2 + compute unlock** (`windows/win_gen2_kick.py`)
-   - Gen2 x16 + volatile SS0/SS1 compute unlock (FP32 ~13.3 TFLOPS, Tensor FP16 ~212.6 TFLOPS). Display works without it, but the card otherwise stays Gen1 with reduced SM clock/speed selectors. On the test unit the task `50HX Gen2 Auto` runs it automatically at each Windows start.
+   - Gen2 x16 + volatile SS0/SS1 compute unlock: FP32 ~13.3 TFLOPS and FP16 Tensor dense ~106.8 TFLOPS measured at ~1.86 GHz (theoretical ceilings at 2.1 GHz: 15.0 / 120.4 TFLOPS); CUDA-core FP16 ~26.9 TFLOPS. Display works without it, but the card otherwise stays Gen1 with reduced SM clock/speed selectors. On the test unit the task `50HX Gen2 Auto` runs it automatically at each Windows start.
    - `windows/win_pdisp_v2_read_fixed.py` and `win_hdmi_extra_probe.py` — read-only diagnostics.
 
 ### Quick install order
