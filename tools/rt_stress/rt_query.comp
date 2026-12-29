@@ -1,0 +1,33 @@
+#version 460
+#extension GL_EXT_ray_query : enable
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0) uniform accelerationStructureEXT topLevelAS;
+layout(std430, set = 0, binding = 1) buffer OutBuf {
+    uint hits;
+    uint total;
+    uint sum1000;
+    uint pad;
+} outb;
+
+void main()
+{
+    uint idx = gl_GlobalInvocationID.x + gl_GlobalInvocationID.y * gl_NumWorkGroups.x * gl_WorkGroupSize.x;
+    uint localHits = 0u;
+    float acc = 0.0;
+    for (int i = 0; i < 64; i++) {
+        vec3 origin = vec3(0.1 * float(idx % 7u), 0.1 * float(idx % 5u), -3.0 - 0.01 * float(i));
+        vec3 dir = vec3(0.0, 0.0, 1.0);
+        rayQueryEXT rq;
+        rayQueryInitializeEXT(rq, topLevelAS, gl_RayFlagsOpaqueEXT, 0xFF, origin, 0.001, dir, 100.0);
+        while (rayQueryProceedEXT(rq)) { }
+        if (rayQueryGetIntersectionTypeEXT(rq, true) != gl_RayQueryCommittedIntersectionNoneEXT) {
+            localHits++;
+            acc += rayQueryGetIntersectionTEXT(rq, true);
+        }
+    }
+    if (localHits > 0u) atomicAdd(outb.hits, localHits);
+    atomicAdd(outb.total, 64u);
+    atomicAdd(outb.sum1000, uint(acc * 1000.0));
+}

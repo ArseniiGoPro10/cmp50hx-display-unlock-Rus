@@ -1,6 +1,6 @@
 # HS53 — HS52 + dynamic audio BAR relay (no hardcoded addresses / board IDs)
 
-HS53 is the current main UEFI payload. It keeps everything from **HS52/HS51** (7-gate unlock, PMGR, DispPLL/UPHY display bring-up, `0x8A15C = 0xF` to expose the hidden TU102 PCI functions: fn1 HDA `10de:10f7`, fn2 USB `10de:1ad6`, fn3 UCSI `10de:1ad7`) and replaces the hardcoded audio BAR relay with a **dynamic free-hole search**, so the same EFI works on other motherboards without editing addresses:
+HS53 is the previous revision (superseded by **HS54** `../hs54/`, which adds the volatile RT-core unlock `0x21168=1`). It keeps everything from **HS52/HS51** (7-gate unlock, PMGR, DispPLL/UPHY display bring-up, `0x8A15C = 0xF` to expose the hidden TU102 PCI functions: fn1 HDA `10de:10f7`, fn2 USB `10de:1ad6`, fn3 UCSI `10de:1ad7`) and replaces the hardcoded audio BAR relay with a **dynamic free-hole search**, so the same EFI works on other motherboards without editing addresses:
 
 1. `0x8A15C = 0xF` is written and fn1 is verified (`10de:10f7`).
 2. The payload reads the UEFI memory map (`GetMemoryMap`) and scans PCI buses 0..31 (bridge memory windows + endpoint BARs) to build an occupied-address list below 4 GiB.
