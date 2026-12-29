@@ -4,19 +4,20 @@
 
 **First public RT-core unlock on CMP 50HX (TU102): all 56 RT cores (TTU) enabled and verified under DXR and Vulkan ray tracing (HS54).**
 
-[Русская версия](README.md)
+[Русская версия](README.ru.md)
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.5-tpc-test-efis)
+[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.6-hs56-slim-codecs)
 [![GPU](https://img.shields.io/badge/GPU-CMP%2050HX%20%2F%20TU102-76B900)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 [![HDMI](https://img.shields.io/badge/HDMI-2560%C3%971440%40144%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 
 ## Status (2026-12-29)
 
 - ✅ **HDMI (J6) is working right now: 2560×1440 @ 144 Hz** on Titan Army KG277R, driven by the CMP 50HX (TU102), with the original SPI VBIOS intact.
-- ✅ **RT cores unlocked (HS54):** all 56 RT cores (TTU) are enabled via the volatile `OPT_SM_TTU_EN` shadow `0x21168 = 1`. Verified by DXDIAG Feature Level 12_2, Vulkan ray-tracing extensions (`VK_KHR_ray_query`, `VK_KHR_ray_tracing_pipeline`, `VK_KHR_acceleration_structure`, `VK_NV_ray_tracing`), and a ray-query stress test: 4.19B rays in 0.556 s (~7.54 G ray/s), 167.8B rays in 22.57 s (~7.43 G ray/s), all hits correct, GPU 100 %, 49→63 °C, no errors. Also verified with a D3D12 DXR test (`tools/dxr_probe`): Feature Level 12_2, `RaytracingTier = 20`, RTPSO + `DispatchRays` 2,097,152,000 rays in 0.4035 s (5.20 G ray/s), all hits correct (92→147 W, 49.5→55.2 °C). No fuse/SPI writes — volatile. Public search (2026-12-29) found no earlier verified RT-core unlock on CMP 50HX — previous public RT-core unlock was only for CMP 40HX (TU106).
-- ✅ **Dead TPC/SM unlock experiments (HS54-based one-shot UEFI probes, local):** two of the eight fused-off TPCs were re-enabled individually with volatile fuse-shadow writes. **TPC01 (GPC2 TPC5)** is a clean win: SM 56 → 58, CUDA/DXR/Vulkan all exact, 2K DXR visual test 0 missing pixels, ~+3.7 % speed. **TPC02 (GPC5 TPC1)** also enables (+2 SM) and passes CUDA/Vulkan, but DXR `TraceRay` drops ~3.9 % of rays deterministically (8×8 tiles, frequency-independent 600–1800 MHz). **GPC4 (6 TPC / 12 SM)** is not reachable: after clearing GPC + PES + TPC shadows, `GR_TOPO`/`RING_ENUM_GPC` stay at 5 GPCs and Windows boot fails with PF FLR. Main HS54 remains unchanged (56 SM + RT cores); probes are one-shot and volatile.
+- ✅ **HS56 slim + media codecs (2026-12-29):** the UEFI payload is now **~2.8× smaller** (1,742,266 B → **624,673 B** stable / **625,147 B** experimental) while keeping J6 HDMI display, HDMI audio and RT cores. HS56 adds a **volatile media-codec unlock** — NVDEC (status `0x21C24` `7→6`), NVENC (`0x21D68` `3→2`), NVJPG (`0x21C0C` `1`) — verified with `ffmpeg`: `h264_nvenc`, `hevc_nvenc`, `h264_cuvid`, `hevc_cuvid` all return 0, and `nvidia-smi` shows encoder/decoder utilization. No fuse/OTP/SPI writes. Two builds: **stable 56 SM** `uefi/hs56/50HXUNLK_HS56.EFI` (recommended) and **experimental 58 SM** `uefi/hs56/50HXUNLK_HS56_58SM.EFI` (TPC01; see the warning below).
+- ✅ **RT cores unlocked (HS54, included in HS56):** all 56 RT cores (TTU) are enabled via the volatile `OPT_SM_TTU_EN` shadow `0x21168 = 1`. Verified by DXDIAG Feature Level 12_2, Vulkan ray-tracing extensions (`VK_KHR_ray_query`, `VK_KHR_ray_tracing_pipeline`, `VK_KHR_acceleration_structure`, `VK_NV_ray_tracing`), and a ray-query stress test: 4.19B rays in 0.556 s (~7.54 G ray/s), 167.8B rays in 22.57 s (~7.43 G ray/s), all hits correct, GPU 100 %, 49→63 °C, no errors. Also verified with a D3D12 DXR test (`tools/dxr_probe`): Feature Level 12_2, `RaytracingTier = 20`, RTPSO + `DispatchRays` 2,097,152,000 rays in 0.4035 s (5.20 G ray/s), all hits correct (92→147 W, 49.5→55.2 °C). No fuse/SPI writes — volatile. Public search (2026-12-29) found no earlier verified RT-core unlock on CMP 50HX — previous public RT-core unlock was only for CMP 40HX (TU106).
+- ✅ **Dead TPC/SM unlock experiments (HS54-based one-shot UEFI probes, local):** two of the eight fused-off TPCs were re-enabled individually with volatile fuse-shadow writes. **TPC01 (GPC2 TPC5)** is a clean win: SM 56 → 58, CUDA/DXR/Vulkan all exact, 2K DXR visual test 0 missing pixels, ~+3.7 % speed. **TPC02 (GPC5 TPC1)** also enables (+2 SM) and passes CUDA/Vulkan, but DXR `TraceRay` drops ~3.9 % of rays deterministically (8×8 tiles, frequency-independent 600–1800 MHz). **GPC4 (6 TPC / 12 SM)** is not reachable: after clearing GPC + PES + TPC shadows, `GR_TOPO`/`RING_ENUM_GPC` stay at 5 GPCs and Windows boot fails with PF FLR. The stable HS56 build keeps stock TPCs (56 SM); the tested 58 SM slim build is shipped as experimental `uefi/hs56/50HXUNLK_HS56_58SM.EFI` (see warning below). Probes are one-shot and volatile.
 - ✅ **HDMI audio now works too (HS53, dynamic BAR relay; included in HS54):** Windows sees **NVIDIA High Definition Audio** (PCI `10de:10f7` → codec `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091`) with the active and default endpoint **KG277R (NVIDIA High Definition Audio)**. The GPU's USB 3.1 (`10de:1ad6`) and UCSI (`10de:1ad7`) functions are exposed as well.
 - 🚧 **Work in progress: DisplayPort (J3 / DP 1.4)** — parts are ordered / on the way; the next display goal is **2K 245 Hz** (KG277R overclock mode), which requires populating the J3 DP connector and its DP BOM, plus the IFPE PHY bias resistor **R1368 (1 kΩ, `IFPEF_RSET`)**. J6 HDMI already gives a working interim 2K 144 Hz output (with HDMI audio).
 
@@ -31,7 +32,7 @@ The final working path is a combination of:
    - **DDC / HPD passives:** C2046, C2055 (2× 0.1 µF), C2054, C2056 (2× 10 nF), C2121 (100 pF), C2114, C2122 (2× 180 pF), R1582, R1583 (2× 2 kΩ), R1589, R1590 (2× 100 kΩ), R1566 (10 kΩ), R4030 (100 kΩ), R1543, R1526 (2× 10 kΩ), R1631 (10 kΩ), R1644 (10 kΩ), R1647, R1648 (2× 100 kΩ), R1634 (0 Ω 0603), plus **R1365 (1 kΩ)**.
    - **Pre-existing:** U825, C2116, C2112, C2108, R1612, Q858, R1641, R1643.
    - **Removed / do not install:** Q841, R1520, R1546 (AUX/strap boot conflict), plus full DNP list below.
-2. **UEFI:** **HS54** (`uefi/hs54/`) — HS53's payload (7-gate PDISP/PMGR/DispPLL/UPHY display bring-up, `0x8A15C = 0xF` to expose the hidden TU102 HDA/USB/UCSI PCI functions, dynamic free-hole BAR relay for HDA) plus the volatile RT-core unlock (`0x21168 = 1`).
+2. **UEFI:** **HS56 slim** (`uefi/hs56/`) — the HS54 stack (7-gate PDISP/PMGR/DispPLL/UPHY display bring-up, `0x8A15C = 0xF` to expose the hidden TU102 HDA/USB/UCSI PCI functions, dynamic free-hole BAR relay for HDA, volatile RT-core unlock `0x21168 = 1`) in a ~2.8× smaller slim build, plus the volatile media-codec unlock (NVDEC/NVENC/NVJPG). Stable 56 SM is recommended; experimental 58 SM adds TPC01.
 3. **Windows driver:** a **software VBIOS override** (`vbios` registry payload, 0x50400 bytes) + official RM display keys.
 4. **Post-boot lock (volatile):** the **Step-5B replay** from Windows and the one-register **UPHY HDMI switch** — full GSP-RM resets `0xE8C0/0xE8D0` on every boot, so they must be re-run after each Windows start. On the test unit the scheduled tasks `50HX Display Auto` (replay + UPHY switch) and `50HX Gen2 Auto` (`win_gen2_kick.py`: Gen2 x16 + SS0/SS1) do this automatically at boot.
 
@@ -113,9 +114,10 @@ This is the exact set of parts and software needed to reproduce the working **J6
 
 ### B. Software — what to install
 
-1. **UEFI: HS54** (`uefi/hs54/50HXUNLK_HS54.EFI`, SHA256 `2572D90A7340DA973F8147B3DE7C47E9E41A14093231D59057AF952802F05EC9`) — HS53 + volatile RT-core unlock (`0x21168 = 1`)
-   - Backup existing ESP `\EFI\50HX\50HXUNLK.EFI` and copy HS54 there as `\EFI\50HX\50HXUNLK.EFI`.
+1. **UEFI: HS56 slim — stable 56 SM (recommended)** (`uefi/hs56/50HXUNLK_HS56.EFI`, 624,673 B, SHA256 `0D4AEC0663CDA1B089B9688D8C437220A17F862E1BC872DCD322728D29EDAA9A`) — slim HS54 (display, dynamic HDMI-audio BAR relay, RT cores) + volatile codec unlock (NVDEC/NVENC/NVJPG)
+   - Backup existing ESP `\EFI\50HX\50HXUNLK.EFI` and copy `50HXUNLK_HS56.EFI` there as `\EFI\50HX\50HXUNLK.EFI`.
    - Add/keep a UEFI boot entry pointing to `\EFI\50HX\50HXUNLK.EFI` and boot it (or select it from the boot menu). It must run before Windows.
+   - **Experimental alternative:** `uefi/hs56/50HXUNLK_HS56_58SM.EFI` (625,147 B, SHA256 `6342F284192435029998A74448D7B1531869EEF3B0E6E07A53616F89E4F147E0`) adds volatile TPC01 (GPC2 TPC5) → **58 SM**. ⚠️ **Use at your own risk:** back up the stable EFI first and know how to restore it (iGPU / second GPU / Linux live USB); a failed unlock can hang the GPU or leave you without display until the stable EFI is restored. Both builds are volatile and reversible by booting the stable EFI.
    - Do **not** put compute SS0/SS1 unlock in EFI; that stays in Windows (`win_gen2_kick.py`).
 
 2. **VBIOS software override v2** (`vbios/cmp50hx_vbios_override_v2.bin`, 328 704 B, SHA256 `bfc04dd48d46dc14577b179f57735c64ffd2df361cae1e422391e2a4156cfdab`)
@@ -138,7 +140,7 @@ This is the exact set of parts and software needed to reproduce the working **J6
 ### Quick install order
 
 1. Solder the hardware list above; **make sure Q841 / R1520 / R1546 are not populated** and **R1365 = 1 kΩ is populated**.
-2. Deploy HS54 to ESP; boot through it with the monitor on J6 HDMI (display + HDMI audio + RT cores).
+2. Deploy HS56 slim (stable; or experimental 58 SM) to ESP; boot through it with the monitor on J6 HDMI (display + HDMI audio + RT cores).
 3. Apply the VBIOS v2 override + Stage A2 keys; **cold boot**.
 4. Run `win_step5b_replay.py --execute`.
 5. Run `win_uphy_hdmi_switch.py`.
@@ -168,7 +170,7 @@ powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 - The Windows replay/UPHY switch are **volatile**: a reboot/driver reset restores GSP-managed state (`E8C0/E8D0`), so the display does **not** come up on its own after a reboot. On the test unit the `50HX Display Auto` task re-runs the replay + UPHY switch automatically at each Windows start; without the task, run them manually.
 - `R1621–R1628` in the tested build are 0 Ω solder bridges and **work fine at 2560×1440 @ 144 Hz**; 5.6 Ω is the BOM value (reference 6.04 Ω) — replacing them is optional extra signal-integrity margin for higher TMDS rates, not a known problem.
 - **No BIOS/POST picture:** on the test unit the monitor shows nothing during POST/UEFI (no BIOS screen, no boot logo) — the first visible image is the **Windows login screen**, once the driver is up. So BIOS/UEFI setup and boot menus are currently not accessible on J6 HDMI.
-- **HS (HS51/HS52/HS53/HS54) is required on every boot** (verified 2026-12-28): a one-boot test that bypassed HS via UEFI BootNext (booting straight to Windows Boot Manager) produced **no display output**; without the pre-OS chain the card does not come up even in Windows. The next boot returned to the normal HS-first BootOrder automatically (`BootNext` is one-shot).
+- **HS (HS51–HS56) is required on every boot** (verified 2026-12-28): a one-boot test that bypassed HS via UEFI BootNext (booting straight to Windows Boot Manager) produced **no display output**; without the pre-OS chain the card does not come up even in Windows. The next boot returned to the normal HS-first BootOrder automatically (`BootNext` is one-shot).
 - J3 DisplayPort (2K 245 Hz) is **active work in progress**: needs J3 connector, DP BOM and **R1368 = 1 kΩ** (`IFPEF_RSET`); parts are ordered.
 - **HDMI audio needs the HS53/HS54 dynamic BAR relay:** at stock the GPU is single-function (`header type 0x00`); `0x8A15C = 0xF` exposes fn1 HDA `10de:10f7` (plus USB `10de:1ad6` and UCSI `10de:1ad7`), but the GPU root port's non-prefetchable window (`F6000000–F6FFFFFF` on the test board, 16 MiB) is fully consumed by GPU BAR0, so Windows reports Code 12 (`CM_PROB_NORMAL_CONFLICT`) for the 16 KiB HDA BAR. HS53 scans the UEFI memory map + PCI buses 0..31 for a free 32 MiB window below 4 GiB, finds the GPU root port by secondary bus number, relays the root-port window there and puts GPU BAR0 at the hole base and HDA BAR0 at `hole + 16 MiB` (two-pass: first treating all memory-map entries including `EfiMemoryMappedIO` as occupied, then falling back to ignoring MMIO entries). On the ASRock H110 Pro BTC+ test board it picks `F3000000` (window `F3000000–F4FFFFFF`, HDA `F4000000`). The previous HS52 revision used hardcoded `E6000000/E7000000` addresses and only worked on that board.
 - Tested on Windows 11 with driver 621.47 (32.0.16.2147). Other driver versions may need re-validation.
@@ -177,9 +179,9 @@ powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 
 ## Roadmap / future work
 
-- **Dead TPC / SM unlock experiments (done 2026-12-29):** see the section above and `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`. Out of 8 fused-off TPCs (16 SM): GPC2 TPC5 is clean (+2 SM, 58 SM); GPC5 TPC1 enables (+2 SM) but has a deterministic DXR defect (~3.9 % missed rays, frequency-independent); GPC4 (6 TPC, 12 SM) is unreachable via volatile shadows because `GR_TOPO`/`RING_ENUM_GPC` stay latched at 5 active GPCs (needs VBIOS/DevInit/GSP or fuse/glitch-level work). Both working TPCs together = 60 SM (+3.8–3.9 % speed, DXR ~3.9 % miss). Not baked into main HS54.
+- **Dead TPC / SM unlock experiments (done 2026-12-29):** see the section above and `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`. Out of 8 fused-off TPCs (16 SM): GPC2 TPC5 is clean (+2 SM, 58 SM); GPC5 TPC1 enables (+2 SM) but has a deterministic DXR defect (~3.9 % missed rays, frequency-independent); GPC4 (6 TPC, 12 SM) is unreachable via volatile shadows because `GR_TOPO`/`RING_ENUM_GPC` stay latched at 5 active GPCs (needs VBIOS/DevInit/GSP or fuse/glitch-level work). Both working TPCs together = 60 SM (+3.8–3.9 % speed, DXR ~3.9 % miss). Not baked into the stable HS56; shipped as the experimental 58 SM build `uefi/hs56/50HXUNLK_HS56_58SM.EFI`.
 - **USB-C port (hardware mod candidate):** the PG150 PCB is the full RTX 2080 Ti layout and the boardview has the USB-C connector footprint `CON_USB_024_SMT_RA_F_100X096_B` plus `USBC_VBUS`, `USB_CC1/CC2`, `5V_VCONN`, `PS_USBC_*` nets — just unpopulated. HS54/HS53 already exposes `10de:1ad6` (USB 3.1 xHCI) and `10de:1ad7` (UCSI), so with connector + BOM soldered USB-C could work; BOM/feasibility to be checked from boardview when desired.
-- **Optional HDCP / DRM test:** our Stage A2 keys disable HDCP (`RmDisableHdcp22=1` etc.); removing them may enable protected playback for DRM streaming (may fail if CMP lacks HDCP keys). Does not affect games/HDR otherwise.
+- **Optional HDCP / DRM test:** our Stage A2 keys disable HDCP (`RmDisableHdcp22=1` etc.). On the test unit `RmDisableHdcp22` was removed from key `0003` (backup kept) — display, HDMI audio and codecs kept working; protected DRM playback has not been verified yet (may fail if CMP lacks HDCP keys). Does not affect games/HDR otherwise.
 - **Optional PCIe Gen3 / ReBAR research** (Gen2 x16 already works): earlier HS revisions already cleared the Gen3 shadows (`0x21250`, `0x2157C`, `0x21580`) and set Gen3 link policy, but the link still trained at Gen2, so further Gen3 work needs deeper fuse/strap research (earlier attempts to catch the fuse-programming window with the **RP2350A** glitch rig — NVVDD/PWMVID dips around PEX_RST release — and direct fuse burn/append attempts did not succeed either).
 
 ---
@@ -276,6 +278,21 @@ The CMP PCB leaves **R1365 (`IFPC_RSET`, G1.BK27 ↔ GND, 1.00 kΩ 0402, bottom 
 ---
 
 ## Software chain
+
+### 0. UEFI: HS56 slim — stable 56 SM / experimental 58 SM (`uefi/hs56/`)
+
+HS56 is the current main payload. It is the HS54 stack (display bring-up, `0x8A15C = 0xF` HDA/USB/UCSI, dynamic BAR relay, RT-core shadow `0x21168 = 1`) **slimmed** and extended with a volatile **media-codec unlock**:
+
+- **Slim:** unused blobs, VBIOS dump path and `probe_preload` removed; 64 KB buffered log, ConOut disabled; `--gc-sections`. Size drops from 1,742,266 B to **624,673 B** (stable) / **625,147 B** (experimental), ~2.8× smaller. Because slimming removed most per-line delays, a GSP race surfaced (SEC2 booter read `CPUCTL = 0x00000000` instead of halted `0x10`); fixed with a poll of `0x00110100 & 0x10` up to 2 s before the booter (`[SLIM] GSP cpuctl wait i=99 val=00000010`).
+- **Codecs (volatile shadows, `EN_SW_OVERRIDE = 1`):** NVDEC `0x21378`, `0x21458`, `0x215E0`, `0x21824` → status `0x21C24` `7→6`; NVENC `0x21414`, `0x2145C`, `0x215DC`, `0x21968` → status `0x21D68` `3→2`; NVJPG `0x21370`, `0x21488`, `0x215BC`, `0x2180C` → status `0x21C0C = 1`. Verified with `ffmpeg` (`h264_nvenc`, `hevc_nvenc`, `h264_cuvid`, `hevc_cuvid` rc=0; `nvidia-smi` encoder 5 % / decoder 4 %). No fuse/OTP/SPI writes.
+- **Experimental 58 SM (optional):** the TPC01 block (GPC2 TPC5: `0x21768`, `0x215F4`, `0x21840` bit 5 → 0, status `0x21C40` → 0) adds +2 SM. Clean in CUDA/Vulkan/DXR/visual tests on the test unit, but it depends on fused-off silicon — **use at your own risk**.
+
+Prebuilt:
+
+- `uefi/hs56/50HXUNLK_HS56.EFI` — **stable 56 SM**, 624,673 B, SHA256 `0D4AEC0663CDA1B089B9688D8C437220A17F862E1BC872DCD322728D29EDAA9A` (**recommended**)
+- `uefi/hs56/50HXUNLK_HS56_58SM.EFI` — **experimental 58 SM**, 625,147 B, SHA256 `6342F284192435029998A74448D7B1531869EEF3B0E6E07A53616F89E4F147E0`
+
+Details: `uefi/hs56/README.md`, `logs/HS56_SLIM_CODECS_20261229.md`, `logs/hs56_slim_58sm_log.txt`.
 
 ### 1. UEFI: HS54 = HS53 + volatile RT-core unlock (`uefi/hs54/`)
 
@@ -458,6 +475,8 @@ Note that a greyed-out control is an NVIDIA App/driver feature gate, not a hardw
 
 ## Evidence and logs
 
+- `logs/hs56_slim_58sm_log.txt` — HS56 slim 58 SM boot log (`[SLIM] GSP cpuctl wait i=99 val=00000010`, `[HS54] RT_TTU_EN=1`, `[TPC01] EN=1`, `[HS56] CODEC POST` NVDEC `7→6` / NVENC `3→2` / NVJPG `1`, `[HS53] PASS=1`).
+- `logs/HS56_SLIM_CODECS_20261229.md` — HS56 slim + codec unlock summary, register map, SHA256s, ffmpeg proof.
 - `logs/fresh_hs_log.txt` — HS51 log: 7 gates open/closed, PMGR `E5C8=1`, DispPLL lock in EFI, PDISP alive.
 - `logs/hs54_rt_probe_log_20261229.txt` — HS54 RT unlock boot log (`[HS54] RT_TTU_EN old=00000000 new=00000001 EN=00000001`).
 - `logs/RT_UNLOCK_STRESS_20261229.md` — RT unlock + verification evidence: public-status check, DXDIAG FL 12_2, D3D12/DXR caps and `DispatchRays` (2.097B rays, 5.20 G ray/s, 147 W), Vulkan RT extensions and ray-query stress (4.19B/167.8B rays, monitoring), driver restriction check.
