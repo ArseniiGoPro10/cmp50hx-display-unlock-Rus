@@ -5,7 +5,29 @@ WL '=== display_auto_start ==='
 $py = 'C:\Users\ArseniiGoPro10\AppData\Local\Programs\Python\Python310\python.exe'
 if (-not (Test-Path $py)) { WL "ABORT python missing $py"; exit 1 }
 if (-not (Test-Path 'C:\TEST\win_step5b_replay.py')) { WL 'ABORT replay script missing'; exit 1 }
-if (-not (Test-Path 'C:\TEST\win_uphy_hdmi_switch.py')) { WL 'ABORT uphy switch script missing'; exit 1 }
+
+# Display output profile: DP (J3 / SOR0) or HDMI (J6 / SOR1).
+# Edit C:\TEST\display_profile.txt to choose: DP, HDMI, or DP_ONCE (try DP once, then revert to HDMI).
+$dispProfile = 'DP'
+$dpOnce = $false
+$dispProfileFile = 'C:\TEST\display_profile.txt'
+if (Test-Path $dispProfileFile) {
+    $p = (Get-Content -LiteralPath $dispProfileFile -Raw -ErrorAction SilentlyContinue)
+    if ($p -match 'DP_ONCE') { $dispProfile = 'DP'; $dpOnce = $true }
+    elseif ($p -match 'DP') { $dispProfile = 'DP' }
+    elseif ($p -match 'HDMI') { $dispProfile = 'HDMI' }
+}
+if ($dispProfile -eq 'HDMI') {
+    $switchScript = 'C:\TEST\win_uphy_hdmi_switch.py'
+    $switchLog = 'C:\TEST\win_uphy_hdmi_switch_log.txt'
+    $switchName = 'HDMI'
+} else {
+    $switchScript = 'C:\TEST\win_uphy_dp_switch.py'
+    $switchLog = 'C:\TEST\win_uphy_dp_switch_log.txt'
+    $switchName = 'DP'
+}
+WL ("display profile=" + $dispProfile + " switch=" + $switchScript)
+if (-not (Test-Path $switchScript)) { WL ("ABORT uphy switch script missing " + $switchScript); exit 1 }
 
 # wait until NVIDIA driver is loaded and sees the CMP 50HX
 $ready = $false
@@ -35,12 +57,16 @@ for ($attempt = 1; $attempt -le 2; $attempt++) {
 }
 if (-not $lockOk) { WL 'WARN replay lock not confirmed; continuing to UPHY switch' }
 
-WL 'running UPHY HDMI switch'
-& $py 'C:\TEST\win_uphy_hdmi_switch.py' *>> 'C:\TEST\display_auto_python_out.txt'
+WL ("running UPHY " + $switchName + " switch")
+& $py $switchScript *>> 'C:\TEST\display_auto_python_out.txt'
 WL ("uphy switch rc=" + $LASTEXITCODE)
-if (Test-Path 'C:\TEST\win_uphy_hdmi_switch_log.txt') {
-    $tail = Get-Content 'C:\TEST\win_uphy_hdmi_switch_log.txt' -Tail 8 -ErrorAction SilentlyContinue
+if (Test-Path $switchLog) {
+    $tail = Get-Content $switchLog -Tail 8 -ErrorAction SilentlyContinue
     foreach ($l in $tail) { WL ("UPHY " + $l) }
+}
+if ($dpOnce) {
+    Set-Content -LiteralPath $dispProfileFile -Value 'HDMI' -Encoding ASCII
+    WL 'DP_ONCE: profile reverted to HDMI for next boot'
 }
 WL '=== display_auto_start done ==='
 exit 0

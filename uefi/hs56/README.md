@@ -7,7 +7,9 @@ HS56 is the **slim** generation of the CMP 50HX UEFI unlock. Two ready binaries 
 | `50HXUNLK_HS56.EFI` | stock (28 TPC) | **56** | ✅ | NVDEC/NVENC/NVJPG ✅ | **Stable — recommended** |
 | `50HXUNLK_HS56_58SM.EFI` | + TPC01 (GPC2 TPC5) | **58** | ✅ | NVDEC/NVENC/NVJPG ✅ | **Experimental** |
 
-Both include everything from HS54/HS55: 7-gate PDISP/PMGR/DispPLL/UPHY display bring-up (J6 HDMI 2560×1440@144), `0x8A15C = 0xF` exposing HDA/USB/UCSI, dynamic free-hole BAR relay (HDMI audio), volatile RT-core unlock (`0x21168 = 1`), plus the new volatile media-codec unlock. Everything is volatile — **no fuse/OTP/SPI writes**.
+Both include everything from HS54/HS55: 7-gate PDISP/PMGR/DispPLL/UPHY display bring-up, `0x8A15C = 0xF` exposing HDA/USB/UCSI, dynamic free-hole BAR relay (HDMI audio), volatile RT-core unlock (`0x21168 = 1`), plus the new volatile media-codec unlock. Everything is volatile — **no fuse/OTP/SPI writes**.
+
+**Display outputs:** HS56 supports both **J6 HDMI** (2560×1440@144) and **J3 DisplayPort 1.4** (verified 2560×1440@200 native and 245 Hz OC on KG277R). The UEFI payload does not touch the UPHY switch (`0x611754`); after GSP reset the default is DP (`0xA0000000`), J3 route `0x612508` (SOR0). The active output is selected in Windows via `C:\TEST\display_profile.txt` (`DP` / `HDMI` / `DP_ONCE`) — see `../../hardware/J3_BOM.md` and `../../windows/README.md`.
 
 ### What is new vs HS54/HS55
 
