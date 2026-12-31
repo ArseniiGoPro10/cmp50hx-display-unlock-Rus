@@ -1,0 +1,220 @@
+﻿2026-12-31T16:03:56 === 50HX Gen3 Auto task start ===
+2026-12-31T16:03:56 driver ready; running win_gen3_auto.py
+2026-12-31T16:03:57 win_gen3_auto rc=0
+2026-12-31T16:03:57 LOG [2026-12-31 16:03:57] === win_gen3_auto start ===
+2026-12-31T16:03:57 LOG [2026-12-31 16:03:57] attached gpu ids: [256] (st=0x0)
+2026-12-31T16:03:57 LOG [2026-12-31 16:03:57] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T16:03:57 LOG [2026-12-31 16:03:57] GPU 0000:01:00.0 before: cur=Gen3 x16 max=Gen3 x16 cap=Gen3 curGen=Gen3 gpuGen=Gen1
+2026-12-31T16:03:57 LOG [2026-12-31 16:03:57] already Gen3; no action
+2026-12-31T16:03:57 === 50HX Gen3 Auto task done ===
+2026-12-31T16:08:36 === 50HX Gen3 Auto task start ===
+2026-12-31T16:08:36 driver ready; running win_gen3_auto.py
+2026-12-31T16:08:51 win_gen3_auto rc=1
+2026-12-31T16:08:51 LOG [2026-12-31 16:03:57] attached gpu ids: [256] (st=0x0)
+2026-12-31T16:08:51 LOG [2026-12-31 16:03:57] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T16:08:51 LOG [2026-12-31 16:03:57] GPU 0000:01:00.0 before: cur=Gen3 x16 max=Gen3 x16 cap=Gen3 curGen=Gen3 gpuGen=Gen1
+2026-12-31T16:08:51 LOG [2026-12-31 16:03:57] already Gen3; no action
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:36] === win_gen3_auto start ===
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:36] attached gpu ids: [256] (st=0x0)
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:36] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:36] GPU 0000:01:00.0 before: cur=Gen1 x16 max=Gen3 x16 cap=Gen3 curGen=Gen1 gpuGen=Gen1
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:36] SMI before=[P0, Enabled]
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:36] monitor_off posted
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:51] P8+Disabled wait: reached=False ms=14043 last=[P0, Disabled]
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:51] P8+display_disabled not reached; skipping RM
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:51] monitor_wake sent
+2026-12-31T16:08:51 LOG [2026-12-31 16:08:51] === win_gen3_auto done rc=1 ===
+2026-12-31T16:08:51 === 50HX Gen3 Auto task done ===
+2026-12-31T16:13:54 === 50HX Gen3 Auto task start ===
+2026-12-31T16:13:56 display_auto_done=True
+2026-12-31T16:13:56 driver ready; running win_gen3_auto.py
+2026-12-31T16:14:17 win_gen3_auto rc=1
+2026-12-31T16:14:17 LOG [2026-12-31 16:08:51] P8+Disabled wait: reached=False ms=14043 last=[P0, Disabled]
+2026-12-31T16:14:17 LOG [2026-12-31 16:08:51] P8+display_disabled not reached; skipping RM
+2026-12-31T16:14:17 LOG [2026-12-31 16:08:51] monitor_wake sent
+2026-12-31T16:14:17 LOG [2026-12-31 16:08:51] === win_gen3_auto done rc=1 ===
+2026-12-31T16:14:17 LOG [2026-12-31 16:13:56] === win_gen3_auto start ===
+2026-12-31T16:14:17 LOG [2026-12-31 16:13:56] attached gpu ids: [256] (st=0x0)
+2026-12-31T16:14:17 LOG [2026-12-31 16:13:56] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T16:14:17 LOG [2026-12-31 16:13:56] GPU 0000:01:00.0 before: cur=Gen1 x16 max=Gen3 x16 cap=Gen3 curGen=Gen1 gpuGen=Gen1
+2026-12-31T16:14:17 LOG [2026-12-31 16:13:56] SMI before=[P0, Enabled]
+2026-12-31T16:14:17 LOG [2026-12-31 16:13:56] monitor_off posted
+2026-12-31T16:14:17 LOG [2026-12-31 16:14:17] P8+Disabled wait: reached=False ms=20059 last=[P0, Enabled]
+2026-12-31T16:14:17 LOG [2026-12-31 16:14:17] P8+display_disabled not reached; skipping RM
+2026-12-31T16:14:17 LOG [2026-12-31 16:14:17] monitor_wake sent
+2026-12-31T16:14:17 LOG [2026-12-31 16:14:17] === win_gen3_auto done rc=1 ===
+2026-12-31T16:14:17 === 50HX Gen3 Auto task done ===
+2026-12-31T16:18:58 === 50HX Gen3 Auto task start ===
+2026-12-31T16:18:59 display_auto_done=True
+2026-12-31T16:18:59 driver ready; running win_gen3_auto.py
+2026-12-31T16:19:24 win_gen3_auto rc=1
+2026-12-31T16:19:25 LOG [2026-12-31 16:14:17] P8+display_disabled not reached; skipping RM
+2026-12-31T16:19:25 LOG [2026-12-31 16:14:17] monitor_wake sent
+2026-12-31T16:19:25 LOG [2026-12-31 16:14:17] === win_gen3_auto done rc=1 ===
+2026-12-31T16:19:25 LOG [2026-12-31 16:18:59] === win_gen3_auto start ===
+2026-12-31T16:19:25 LOG [2026-12-31 16:18:59] attached gpu ids: [256] (st=0x0)
+2026-12-31T16:19:25 LOG [2026-12-31 16:18:59] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T16:19:25 LOG [2026-12-31 16:18:59] GPU 0000:01:00.0 before: cur=Gen1 x16 max=Gen3 x16 cap=Gen3 curGen=Gen1 gpuGen=Gen1
+2026-12-31T16:19:25 LOG [2026-12-31 16:18:59] SMI before=[P0, Enabled]
+2026-12-31T16:19:25 LOG [2026-12-31 16:18:59] monitor_off posted
+2026-12-31T16:19:25 LOG [2026-12-31 16:19:00] state [P0, Disabled] t=0.6s
+2026-12-31T16:19:25 LOG [2026-12-31 16:19:00] SET_PCIE_SPEED(2) attempt 1 -> status=0x56 (state=P0, Disabled)
+2026-12-31T16:19:25 LOG [2026-12-31 16:19:24] RESULT FAIL SET_PCIE_SPEED(2) not accepted (status=0x56)
+2026-12-31T16:19:25 LOG [2026-12-31 16:19:24] monitor_wake sent
+2026-12-31T16:19:25 LOG [2026-12-31 16:19:24] === win_gen3_auto done rc=1 ===
+2026-12-31T16:19:25 === 50HX Gen3 Auto task done ===
+2026-12-31T16:23:26 === 50HX Gen3 Auto task start ===
+2026-12-31T16:23:28 display_auto_done=True
+2026-12-31T16:23:28 driver ready; running win_gen3_auto.py
+2026-12-31T16:23:53 win_gen3_auto rc=1
+2026-12-31T16:23:53 LOG [2026-12-31 16:19:24] RESULT FAIL SET_PCIE_SPEED(2) not accepted (status=0x56)
+2026-12-31T16:23:53 LOG [2026-12-31 16:19:24] monitor_wake sent
+2026-12-31T16:23:53 LOG [2026-12-31 16:19:24] === win_gen3_auto done rc=1 ===
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:28] === win_gen3_auto start ===
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:28] attached gpu ids: [256] (st=0x0)
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:28] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:28] GPU 0000:01:00.0 before: cur=Gen1 x16 max=Gen3 x16 cap=Gen3 curGen=Gen1 gpuGen=Gen1
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:28] SMI before=[P0, Enabled]
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:28] monitor_off posted
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:31] state [P0, Disabled] t=3.0s
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:31] SET_PCIE_SPEED(2) attempt 1 -> status=0x56 (state=P0, Disabled)
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:52] RESULT FAIL SET_PCIE_SPEED(2) not accepted (status=0x56)
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:53] monitor_wake sent
+2026-12-31T16:23:53 LOG [2026-12-31 16:23:53] === win_gen3_auto done rc=1 ===
+2026-12-31T16:23:53 === 50HX Gen3 Auto task done ===
+2026-12-31T16:27:09 === 50HX Gen3 Auto task start ===
+2026-12-31T16:27:17 display_auto_done=True
+2026-12-31T16:27:17 driver ready; running win_gen3_auto.py
+2026-12-31T16:27:41 win_gen3_auto rc=1
+2026-12-31T16:27:41 LOG [2026-12-31 16:23:52] RESULT FAIL SET_PCIE_SPEED(2) not accepted (status=0x56)
+2026-12-31T16:27:41 LOG [2026-12-31 16:23:53] monitor_wake sent
+2026-12-31T16:27:41 LOG [2026-12-31 16:23:53] === win_gen3_auto done rc=1 ===
+2026-12-31T16:27:41 LOG [2026-12-31 16:27:17] === win_gen3_auto start ===
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:17] attached gpu ids: [256] (st=0x0)
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:17] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:17] GPU 0000:01:00.0 before: cur=Gen1 x16 max=Gen3 x16 cap=Gen3 curGen=Gen1 gpuGen=Gen1
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:17] SMI before=[P0, Enabled]
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:17] monitor_off posted
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:17] state [P0, Disabled] t=0.4s
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:17] SET_PCIE_SPEED(2) attempt 1 -> status=0x56 (state=P0, Disabled)
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:41] RESULT FAIL SET_PCIE_SPEED(2) not accepted (status=0x56)
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:41] monitor_wake sent
+2026-12-31T16:27:42 LOG [2026-12-31 16:27:41] === win_gen3_auto done rc=1 ===
+2026-12-31T16:27:42 === 50HX Gen3 Auto task done ===
+2026-12-31T16:47:06 === 50HX Gen3 Auto task start ===
+2026-12-31T16:47:07 display_auto_done=True
+2026-12-31T16:47:07 driver ready; running win_gen3_auto.py
+2026-12-31T16:47:35 win_gen3_auto rc=1
+2026-12-31T16:47:35 LOG [2026-12-31 16:27:41] RESULT FAIL SET_PCIE_SPEED(2) not accepted (status=0x56)
+2026-12-31T16:47:35 LOG [2026-12-31 16:27:41] monitor_wake sent
+2026-12-31T16:47:35 LOG [2026-12-31 16:27:41] === win_gen3_auto done rc=1 ===
+2026-12-31T16:47:35 LOG [2026-12-31 16:47:07] === win_gen3_auto start ===
+2026-12-31T16:47:35 LOG [2026-12-31 16:47:07] attached gpu ids: [256] (st=0x0)
+2026-12-31T16:47:36 LOG [2026-12-31 16:47:07] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T16:47:36 LOG [2026-12-31 16:47:07] GPU 0000:01:00.0 before: cur=Gen1 x16 max=Gen3 x16 cap=Gen3 curGen=Gen1 gpuGen=Gen1
+2026-12-31T16:47:36 LOG [2026-12-31 16:47:08] SMI before=[P0, Enabled]
+2026-12-31T16:47:36 LOG [2026-12-31 16:47:08] monitor_off posted
+2026-12-31T16:47:36 LOG [2026-12-31 16:47:09] state [P0, Disabled] t=1.0s
+2026-12-31T16:47:36 LOG [2026-12-31 16:47:09] SET_PCIE_SPEED(2) attempt 1 -> status=0x56 (state=P0, Disabled)
+2026-12-31T16:47:36 LOG [2026-12-31 16:47:32] RESULT FAIL SET_PCIE_SPEED(2) not accepted (status=0x56)
+2026-12-31T16:47:36 LOG [2026-12-31 16:47:35] monitor_wake sent
+2026-12-31T16:47:36 LOG [2026-12-31 16:47:35] === win_gen3_auto done rc=1 ===
+2026-12-31T16:47:36 === 50HX Gen3 Auto task done ===
+2026-12-31T17:03:38 === 50HX Gen3 Auto task start ===
+2026-12-31T17:05:08 display_auto_done=True
+2026-12-31T17:05:08 driver ready; running win_gen3_auto.py
+2026-12-31T17:05:20 win_gen3_auto rc=0
+2026-12-31T17:05:20 LOG [2026-12-31 17:05:08] attached gpu ids: [256] (st=0x0)
+2026-12-31T17:05:21 LOG [2026-12-31 17:05:08] GPU 0000:01:00.0 before: cur=Gen1 x16 max=Gen3 x16 cap=Gen3 curGen=Gen1 gpuGen=Gen1
+2026-12-31T17:05:21 LOG [2026-12-31 17:05:08] SMI before=[P8, Enabled]
+2026-12-31T17:05:21 LOG [2026-12-31 17:05:08] monitor_off posted
+2026-12-31T17:05:21 LOG [2026-12-31 17:05:09] state [P8, Disabled] t=0.5s
+2026-12-31T17:05:21 LOG [2026-12-31 17:05:09] SET_PCIE_SPEED(2) attempt 1 -> status=0x0 (state=P8, Disabled)
+2026-12-31T17:05:21 LOG [2026-12-31 17:05:14] mid SMI=[P0, Disabled, 3, 1]
+2026-12-31T17:05:21 LOG [2026-12-31 17:05:14] SET_PCIE_SPEED(3) attempt 1 -> status=0x56
+2026-12-31T17:05:21 LOG [2026-12-31 17:05:15] SET_PCIE_SPEED(3) attempt 2 -> status=0x56
+2026-12-31T17:05:21 LOG [2026-12-31 17:05:15] SET_PCIE_SPEED(3) attempt 3 -> status=0x0
+2026-12-31T17:05:23 LOG [2026-12-31 17:05:16] after: cur=Gen3 x16 max=Gen3 x16 cap=Gen3 curGen=Gen3 gpuGen=Gen1
+2026-12-31T17:05:23 LOG [2026-12-31 17:05:16] RESULT SUCCESS Gen3 x16
+2026-12-31T17:05:23 LOG [2026-12-31 17:05:20] monitor_wake sent
+2026-12-31T17:05:23 === 50HX Gen3 Auto task done ===
+2026-12-31T17:13:37 === 50HX Gen3 Auto task start ===
+2026-12-31T17:14:52 display_auto_done=True
+2026-12-31T17:14:52 driver ready; running win_gen3_auto.py
+2026-12-31T17:15:13 win_gen3_auto rc=1
+2026-12-31T17:15:13 LOG [2026-12-31 17:14:53] GPU 0000:01:00.0 before: cur=Gen1 x16 max=Gen3 x16 cap=Gen3 curGen=Gen1 gpuGen=Gen1
+2026-12-31T17:15:13 LOG [2026-12-31 17:14:53] SMI before=[P8, Enabled]
+2026-12-31T17:15:13 LOG [2026-12-31 17:14:53] monitor_off posted
+2026-12-31T17:15:13 LOG [2026-12-31 17:15:00] state [P8, Enabled] t=7.3s
+2026-12-31T17:15:13 LOG [2026-12-31 17:15:09] state [P8, Disabled] t=16.2s
+2026-12-31T17:15:13 LOG [2026-12-31 17:15:09] SET_PCIE_SPEED(2) attempt 1 -> status=0x0 (state=P8, Disabled)
+2026-12-31T17:15:13 LOG [2026-12-31 17:15:10] mid SMI=[P0, Disabled, 3, 1]
+2026-12-31T17:15:13 LOG [2026-12-31 17:15:10] SET_PCIE_SPEED(3) attempt 1 -> status=0x56
+2026-12-31T17:15:13 LOG [2026-12-31 17:15:10] SET_PCIE_SPEED(3) attempt 2 -> status=0x56
+2026-12-31T17:15:13 LOG [2026-12-31 17:15:11] SET_PCIE_SPEED(3) attempt 3 -> status=0x56
+2026-12-31T17:15:13 LOG [2026-12-31 17:15:12] after: cur=Gen2 x16 max=Gen3 x16 cap=Gen3 curGen=Gen2 gpuGen=Gen1
+2026-12-31T17:15:13 LOG [2026-12-31 17:15:12] RESULT FAIL link not Gen3 after SET(3) status=0x56
+2026-12-31T17:15:14 LOG [2026-12-31 17:15:13] monitor_wake sent
+2026-12-31T17:15:14 LOG [2026-12-31 17:15:13] === win_gen3_auto done rc=1 ===
+2026-12-31T17:15:14 === 50HX Gen3 Auto task done ===
+2026-12-31T17:16:19 === 50HX Gen3 Auto task start ===
+2026-12-31T17:16:21 display_auto_done=True
+2026-12-31T17:16:21 driver ready; running win_gen3_auto.py
+2026-12-31T17:16:42 win_gen3_auto rc=0
+2026-12-31T17:16:42 LOG [2026-12-31 17:16:21] === win_gen3_auto start ===
+2026-12-31T17:16:42 LOG [2026-12-31 17:16:21] attached gpu ids: [256] (st=0x0)
+2026-12-31T17:16:42 LOG [2026-12-31 17:16:21] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T17:16:43 LOG [2026-12-31 17:16:21] GPU 0000:01:00.0 before: cur=Gen2 x16 max=Gen3 x16 cap=Gen3 curGen=Gen2 gpuGen=Gen1
+2026-12-31T17:16:43 LOG [2026-12-31 17:16:21] SMI before=[P8, Enabled]
+2026-12-31T17:16:46 LOG [2026-12-31 17:16:21] already Gen2 or higher; skipping SET_PCIE_SPEED(2)
+2026-12-31T17:16:46 LOG [2026-12-31 17:16:21] monitor_off posted
+2026-12-31T17:16:46 LOG [2026-12-31 17:16:33] state [ERR:TimeoutExpired(['C:\\Windows\\System32\\nvidia-smi.exe', '--query-gpu=pstate,display_active', '--format=csv,noheader'], 10)] t=11.2s
+2026-12-31T17:16:46 LOG [2026-12-31 17:16:37] state [P8, Disabled] t=15.5s
+2026-12-31T17:16:46 LOG [2026-12-31 17:16:38] mid SMI=[P8, Disabled, 3, 1]
+2026-12-31T17:16:46 LOG [2026-12-31 17:16:38] SET_PCIE_SPEED(3) attempt 1 -> status=0x0
+2026-12-31T17:16:46 LOG [2026-12-31 17:16:38] after: cur=Gen3 x16 max=Gen3 x16 cap=Gen3 curGen=Gen3 gpuGen=Gen1
+2026-12-31T17:16:46 LOG [2026-12-31 17:16:38] RESULT SUCCESS Gen3 x16
+2026-12-31T17:16:47 LOG [2026-12-31 17:16:42] monitor_wake sent
+2026-12-31T17:16:47 === 50HX Gen3 Auto task done ===
+2026-12-31T17:19:28 === 50HX Gen3 Auto task start ===
+2026-12-31T17:19:30 display_auto_done=True
+2026-12-31T17:19:30 driver ready; running win_gen3_auto.py
+2026-12-31T17:19:31 win_gen3_auto rc=0
+2026-12-31T17:19:33 refresh_200: device=\\.\DISPLAY3 current=x@200Hz bits=32 | ChangeDisplaySettingsEx flags=registry result=0 | after=x@200Hz |
+2026-12-31T17:19:33 refresh_now=2560x1440@200
+2026-12-31T17:19:33 LOG [2026-12-31 17:16:21] already Gen2 or higher; skipping SET_PCIE_SPEED(2)
+2026-12-31T17:19:33 LOG [2026-12-31 17:16:21] monitor_off posted
+2026-12-31T17:19:33 LOG [2026-12-31 17:16:33] state [ERR:TimeoutExpired(['C:\\Windows\\System32\\nvidia-smi.exe', '--query-gpu=pstate,display_active', '--format=csv,noheader'], 10)] t=11.2s
+2026-12-31T17:19:33 LOG [2026-12-31 17:16:37] state [P8, Disabled] t=15.5s
+2026-12-31T17:19:33 LOG [2026-12-31 17:16:38] mid SMI=[P8, Disabled, 3, 1]
+2026-12-31T17:19:33 LOG [2026-12-31 17:16:38] SET_PCIE_SPEED(3) attempt 1 -> status=0x0
+2026-12-31T17:19:33 LOG [2026-12-31 17:16:38] after: cur=Gen3 x16 max=Gen3 x16 cap=Gen3 curGen=Gen3 gpuGen=Gen1
+2026-12-31T17:19:33 LOG [2026-12-31 17:16:38] RESULT SUCCESS Gen3 x16
+2026-12-31T17:19:33 LOG [2026-12-31 17:16:42] monitor_wake sent
+2026-12-31T17:19:33 LOG [2026-12-31 17:19:31] === win_gen3_auto start ===
+2026-12-31T17:19:33 LOG [2026-12-31 17:19:31] attached gpu ids: [256] (st=0x0)
+2026-12-31T17:19:33 LOG [2026-12-31 17:19:31] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T17:19:33 LOG [2026-12-31 17:19:31] GPU 0000:01:00.0 before: cur=Gen3 x16 max=Gen3 x16 cap=Gen3 curGen=Gen3 gpuGen=Gen1
+2026-12-31T17:19:33 LOG [2026-12-31 17:19:31] already Gen3; no action
+2026-12-31T17:19:33 === 50HX Gen3 Auto task done ===
+2026-12-31T17:22:35 === 50HX Gen3 Auto task start ===
+2026-12-31T17:22:45 display_auto_done=True
+2026-12-31T17:22:45 driver ready; running win_gen3_auto.py
+2026-12-31T17:22:53 win_gen3_auto rc=0
+2026-12-31T17:22:57 refresh_200: device=\\.\DISPLAY3 current=x@200Hz bits=32 | ChangeDisplaySettingsEx flags=registry result=0 | after=x@200Hz |
+2026-12-31T17:22:57 refresh_now=2560x1440@200
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:45] attached gpu ids: [256] (st=0x0)
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:45] gpu 0x100 pci 0000:01:00.0 devid=0x1e0910de st=0x0
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:45] GPU 0000:01:00.0 before: cur=Gen1 x16 max=Gen3 x16 cap=Gen3 curGen=Gen1 gpuGen=Gen1
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:45] SMI before=[P8, Enabled]
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:45] monitor_off posted
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:45] state [P8, Disabled] t=0.6s
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:45] SET_PCIE_SPEED(2) attempt 1 -> status=0x0 (state=P8, Disabled)
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:45] waiting 6s after Gen2 request before SET_PCIE_SPEED(3)
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:52] mid SMI=[P0, Disabled, 3, 1]
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:52] SET_PCIE_SPEED(3) attempt 1 -> status=0x56
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:53] SET_PCIE_SPEED(3) attempt 2 -> status=0x0
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:53] after: cur=Gen3 x16 max=Gen3 x16 cap=Gen3 curGen=Gen3 gpuGen=Gen1
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:53] RESULT SUCCESS Gen3 x16
+2026-12-31T17:22:57 LOG [2026-12-31 17:22:53] monitor_wake sent
+2026-12-31T17:22:57 === 50HX Gen3 Auto task done ===

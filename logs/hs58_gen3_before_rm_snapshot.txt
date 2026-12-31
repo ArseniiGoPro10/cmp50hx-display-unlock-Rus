@@ -1,0 +1,33 @@
+2026-12-31 15:38:08 DRV_REUSE C:\WINDOWS\System32\drivers\ThrottleStop.sys sha=16f83f056177c4ec24c7e99d01ca9d9d6713bd0497eeedb777a3ffefa99c97f0
+2026-12-31 15:38:08 SC_CREATE ThrottleStop rc=0 out=[SC] CreateService: гбЇҐе
+2026-12-31 15:38:08 SC_START ThrottleStop rc=0 out=€¬п_б«г¦Ўл: ThrottleStop  |         ’ЁЇ                : 1  KERNEL_DRIVER   |         ‘®бв®п­ЁҐ          : 4  RUNNING  |                                 (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN) |         Љ®¤_ўле®¤ _Win32   : 0  (0x0) |         Љ®¤_ўле®¤ _б«г¦Ўл  : 0  (0x0) |         Љ®­ва®«м­ п_в
+2026-12-31 15:38:08 DRV_REUSE C:\WINDOWS\System32\drivers\WinRing0x64.sys sha=11bd2c9f9e2397c9a16e0990e4ed2cf0679498fe0fd418a3dfdac60b5c160ee5
+2026-12-31 15:38:08 SC_CREATE WinRing0_1_2_0 rc=0 out=[SC] CreateService: гбЇҐе
+2026-12-31 15:38:08 SC_START WinRing0_1_2_0 rc=0 out=€¬п_б«г¦Ўл: WinRing0_1_2_0  |         ’ЁЇ                : 1  KERNEL_DRIVER   |         ‘®бв®п­ЁҐ          : 4  RUNNING  |                                 (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN) |         Љ®¤_ўле®¤ _Win32   : 0  (0x0) |         Љ®¤_ўле®¤ _б«г¦Ўл  : 0  (0x0) |         Љ®­ва®«м­ п
+2026-12-31 15:38:08 GPU=100 ROOT=8 BAR0=f3000000
+2026-12-31 15:38:08 BAR 88084 = 00453d02
+2026-12-31 15:38:08 BAR 88088 = 11010040
+2026-12-31 15:38:08 BAR 880a4 = 00000006
+2026-12-31 15:38:08 BAR 880a8 = 00000002
+2026-12-31 15:38:08 BAR 8860c = 00000801
+2026-12-31 15:38:08 BAR 88610 = 00000001
+2026-12-31 15:38:08 BAR 8841c = e0b48d00
+2026-12-31 15:38:08 BAR 8e110 = 00000001
+2026-12-31 15:38:08 BAR 8e120 = 00000000
+2026-12-31 15:38:08 BAR 8c040 = 800c5800
+2026-12-31 15:38:08 BAR 8c1c0 = 00220036
+2026-12-31 15:38:08 BAR 8c2c0 = 068731b3
+2026-12-31 15:38:08 BAR 8872c = 00000000
+2026-12-31 15:38:08 BAR 21040 = 00000001
+2026-12-31 15:38:08 BAR 21250 = 00000000
+2026-12-31 15:38:08 BAR 2157c = 00000000
+2026-12-31 15:38:08 BAR 21580 = 00000000
+2026-12-31 15:38:08 BAR 2137c = 00000000
+2026-12-31 15:38:08 BAR 21804 = 00000000
+2026-12-31 15:38:08 BAR 21c04 = 00000000
+2026-12-31 15:38:08 BAR 21c2c = 00000000
+2026-12-31 15:38:08 GPU GPU CAP=00453d02 CTL=0040 STA=1101 CAP2=00000006 CTL2=0002 STA2=0000 (speed=1 width=16 train=0)
+2026-12-31 15:38:08 ROOT ROOT CAP=0261ad03 CTL=0040 STA=5101 CAP2=0000000e CTL2=0042 STA2=0000 (speed=1 width=16 train=0)
+2026-12-31 15:38:08 gcap=78 pcap=a0 g={'lnkcap': 4537602, 'lnkctl': 64, 'lnksta': 4353, 'lnkcap2': 6, 'lnkctl2': 2, 'lnksta2': 0} p={'lnkcap': 39955715, 'lnkctl': 64, 'lnksta': 20737, 'lnkcap2': 14, 'lnkctl2': 66, 'lnksta2': 0}
+2026-12-31 15:38:09 SC_CLEANUP ThrottleStop stop_rc=0 delete_rc=0
+2026-12-31 15:38:09 SC_CLEANUP WinRing0_1_2_0 stop_rc=0 delete_rc=0

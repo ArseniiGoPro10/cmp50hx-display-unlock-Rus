@@ -8,16 +8,20 @@
 
 **GPC4 unlocked: 68 SM / 4352 CUDA cores / 68 RT cores on CMP 50HX via volatile two-pass PCIe FLR (HS57, 2026-12-31 — first public CMP 50HX 68 SM result we found).**
 
-[Русская версия](README.md)
+**PCIe Gen3 x16 unlocked and automated (HS58, 2026-12-31): 68 SM + PCIe 3.0 x16 (8.0 GT/s) + J3 DisplayPort 2560×1440 @ 200 Hz, automatically on cold boot (Intel iGPU connected at boot, `50HX Gen3 Auto`).**
+
+[Русская версия](README.ru.md)
 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.8-gpc4-68sm)
+[![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.9-hs58-gen3)
 [![GPU](https://img.shields.io/badge/GPU-CMP%2050HX%20%2F%20TU102-76B900)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 [![HDMI](https://img.shields.io/badge/HDMI-2560%C3%971440%40144%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 [![DP](https://img.shields.io/badge/DisplayPort-2560%C3%971440%40200%E2%80%93245%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
+[![PCIe](https://img.shields.io/badge/PCIe-Gen3%20x16%20(8.0%20GT%2Fs)-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 
 ## Status (2026-12-31)
+- ✅ **PCIe Gen3 x16 works (2026-12-31, HS58 + `50HX Gen3 Auto`):** on top of HS57 68 SM, the new main EFI **HS58** (`uefi/hs58/50HXUNLK_HS58_68SM_GEN3.EFI`, 628,818 B, SHA256 `200E2BA3ABDE5611E436CBB5A2AEEEEE0D1366A830E3AD43F2A9CFA4D60EA8A7`) preserves Gen3 capability into Windows (`CAP=00453d03`, `CAP2=0e`, `CTL2=0003`, root `CTL2=0043`) by re-sensing Row-0 with `EN_SW_OVERRIDE=0` from a pre-snapshot of all 960 fuse shadows and restoring them (no EFI TLS3 write); the Windows task `50HX Gen3 Auto` (`windows/gen3_auto_start.ps1` → `win_gen3_auto.py` + `nv_rm_gen3.py`) waits for `50HX Display Auto`, blanks the monitor briefly, needs the GPU in **P8** (keep the **Intel iGPU connected at boot**; otherwise CMP stays at P0 and RM returns `0x56`), issues RM `NV2080_CTRL_CMD_BUS_SET_PCIE_SPEED` speed **2** → wait 6 s → speed **3**, and restores **2560×1440 @ 200 Hz**. Verified on a clean cold boot: `RESULT SUCCESS Gen3 x16`, direct PCIe config under load GPU `STA=1103/STA2=001f`, root `STA=d103/STA2=001e` (speed 3, width 16), GPU-Z **PCIe x16 3.0 @ x16 3.0**, 68 SM / 4352 CUDA / 68 RT intact, DP 200 Hz restored. No fuse/OTP/SPI writes; `50HX Gen2 Auto` must stay **Disabled** (its Gen2 policy would overwrite Gen3). **Do not force GPU P8 via NVAPI with an active display — it crashed `nvlddmkm` (`BSOD 0x7e`) on the test unit.** Details: `logs/PCIE_GEN3_UNLOCK_20261231.md`, `uefi/hs58/`.
 
 - ✅ **GPC4 unlocked — 68 SM (2026-12-31, HS57):** a volatile **two-pass PCIe FLR** (Pass 1: PLM gates + `EN_SW_OVERRIDE=1` + GPC4/PES/TPC shadows → PCIe FLR re-runs DevInit with those shadows → `GR_TOPO 0x0A050006` / `RING_ENUM_GPC 6` → Pass 2 → Windows) unlocks the whole fused-off GPC4 on CMP 50HX: **56 → 68 SM, 4352 CUDA cores, 68 RT cores** (RTX 2080 Ti level) using GPC4 **TPC0, TPC1, TPC3, TPC4, TPC5** + GPC2 **TPC01**. GPC4 **TPC2 is defective** (flaky illegal memory access in CUDA FP32/FP64) and is excluded. Verified: `cuda_check` bad=0 ×2, DXR 2,097,152,000/2,097,152,000 hits (5.25 G ray/s), Vulkan 2,516,582,400/2,516,582,400 hits (8.38 G ray/s). No fuse/OTP/SPI writes, fully reversible by cold power cycle. First public CMP 50HX 68 SM / GPC4 result as of 2026-12-31 (prior art for the two-pass FLR method on TU104 RTX 2060: issue #415 / `Tamat21/tu104-gpc0-software-unlock`; CMP 50HX GPC4 was only a question in #485). **CPU note:** on the test unit the Intel Core i5-6500 (4c/4t) remains the bottleneck feeding the 68 SM card in CPU-heavy tests, but the Bright Memory RT benchmark and overall feel are already noticeably better than on earlier 56/58 SM builds. Details: `logs/GPC4_FLR_UNLOCK_20261231.md`, `uefi/hs57/`.
 - ✅ **HDMI (J6) is working right now: 2560×1440 @ 144 Hz** on Titan Army KG277R, driven by the CMP 50HX (TU102), with the original SPI VBIOS intact.
@@ -39,9 +43,9 @@ The final working path is a combination of:
    - **Pre-existing:** U825, C2116, C2112, C2108, R1612, Q858, R1641 (plus R1619/R1608 on J3). **Q853 is NOT populated from the factory and must be added for J3 DP** — see `hardware/J3_BOM.md`.
    - **Removed / do not install:** Q841, R1520, R1546 (AUX/strap boot conflict), plus full DNP list below.
    - **J3 DisplayPort (optional second output):** see the J3 BOM in `hardware/J3_BOM.md` — J3 connector, 8 lane AC caps, AUX/HPD/mode parts, **R1368 (1 kΩ)** and **Q853 (2N7002DW, mandatory — was unpopulated from factory on our CMP)**.
-2. **UEFI:** **HS56 slim** (`uefi/hs56/`) — the HS54 stack (7-gate PDISP/PMGR/DispPLL/UPHY display bring-up, `0x8A15C = 0xF` to expose the hidden TU102 HDA/USB/UCSI PCI functions, dynamic free-hole BAR relay for HDA, volatile RT-core unlock `0x21168 = 1`) in a ~2.8× smaller slim build, plus the volatile media-codec unlock (NVDEC/NVENC/NVJPG). Works for both J6 HDMI and J3 DisplayPort. Stable 56 SM is recommended; experimental HS56 58 SM adds TPC01; experimental **HS57 68 SM** adds two-pass PCIe FLR + 5 clean GPC4 TPCs + TPC01.
+2. **UEFI:** **HS56 slim** (`uefi/hs56/`) — the HS54 stack (7-gate PDISP/PMGR/DispPLL/UPHY display bring-up, `0x8A15C = 0xF` to expose the hidden TU102 HDA/USB/UCSI PCI functions, dynamic free-hole BAR relay for HDA, volatile RT-core unlock `0x21168 = 1`) in a ~2.8× smaller slim build, plus the volatile media-codec unlock (NVDEC/NVENC/NVJPG). Works for both J6 HDMI and J3 DisplayPort. Stable 56 SM is recommended; experimental HS56 58 SM adds TPC01; experimental **HS57 68 SM** adds two-pass PCIe FLR + 5 clean GPC4 TPCs + TPC01. **Gen3 main:** **HS58** (`uefi/hs58/`) = HS57 68 SM + persistent Gen3 capability; paired with the Windows task `50HX Gen3 Auto` for real Gen3 x16 training and 200 Hz restore.
 3. **Windows driver:** a **software VBIOS override** (`vbios` registry payload, 0x50400 bytes) + official RM display keys.
-4. **Post-boot lock (volatile):** the **Step-5B replay** from Windows and the **display profile switch** (UPHY PADLINK_F: DP `0xA2000000` or HDMI `0xA2000001`) — full GSP-RM resets `0xE8C0/0xE8D0` on every boot, so they must be re-run after each Windows start. On the test unit the scheduled tasks `50HX Display Auto` (replay + selected profile) and `50HX Gen2 Auto` (`win_gen2_kick.py`: Gen2 x16 + SS0/SS1) do this automatically at boot.
+4. **Post-boot lock (volatile):** the **Step-5B replay** from Windows and the **display profile switch** (UPHY PADLINK_F: DP `0xA2000000` or HDMI `0xA2000001`) — full GSP-RM resets `0xE8C0/0xE8D0` on every boot, so they must be re-run after each Windows start. On the test unit the scheduled tasks `50HX Display Auto` (replay + selected profile) and `50HX Gen2 Auto` (`win_gen2_kick.py`: Gen2 x16 + SS0/SS1) do this automatically at boot. With HS58, `50HX Gen3 Auto` (`windows/gen3_auto_start.ps1` → `win_gen3_auto.py`) additionally trains PCIe Gen3 x16 in P8 (RM `SET_PCIE_SPEED(2→3)`) and restores 2560×1440 @ 200 Hz; `50HX Gen2 Auto` stays Disabled.
 
 > The SPI flash still contains the **original CMP 50HX VBIOS**. No fuse was burned. Everything is reversible.
 
@@ -52,12 +56,12 @@ The final working path is a combination of:
 | Item | Value |
 |---|---|
 | GPU | NVIDIA CMP 50HX, TU102, PCI `10de:1e09`, 10 GiB GDDR6 320-bit |
-| Active SMs | 56 stock (28 TPC; 8 TPC / 16 SM fused off); experimental HS56 58 SM build adds TPC01 (+2 SM); GPC4 is unreachable via volatile shadows |
+| Active SMs | **68 SM (HS57/HS58: 56 stock + GPC4 TPC0/1/3/4/5 + GPC2 TPC01; TPC2 defective and excluded)**; stable HS56 = 56 SM; experimental single/cumulative GPC4 variants in `uefi/hs57/experimental/` |
 | Board | PG150-based CMP |
 | Monitor | Titan Army KG277R, 27" 2560×1440, native 200 Hz, OC 245 Hz, HDMI 2.0b + DP 1.4 |
 | Display outputs | **J6 HDMI 2560×1440 @ 144 Hz** + **J3 DisplayPort 1.4 2560×1440 @ 200 Hz native / 245 Hz OC** (shared UPHY switch: one active at a time, selected by `display_profile.txt`) |
 | Driver | 621.47 / `32.0.16.2147` (device-ID-patched for CMP; no display patches) |
-| Result | **2560×1440 @ 144 Hz over HDMI (J6)** + **2560×1440 @ 200 Hz native / 245 Hz OC over DisplayPort 1.4 (J3)** + **HDMI audio** (KG277R — NVIDIA High Definition Audio); PCIe Gen2 x16 (retrained at logon by `50HX Gen2 Auto`); FP32 ~13.3 TFLOPS, FP16 Tensor dense ~106.8 TFLOPS; DX12 FL 12_2 + RT cores |
+| Result | **2560×1440 @ 144 Hz over HDMI (J6)** + **2560×1440 @ 200 Hz native / 245 Hz OC over DisplayPort 1.4 (J3, restored automatically after Gen3)** + **HDMI audio** (KG277R — NVIDIA High Definition Audio) + **68 SM / 4352 CUDA / 68 RT** + **PCIe Gen3 x16 (8.0 GT/s)** via HS58 + `50HX Gen3 Auto` (BIOS slot Gen3, iGPU connected at boot; nvidia-smi idle `current=1` is link LPM; GPU-Z/under load `3.0 @ x16 3.0`); FP32 ~13.3 TFLOPS, FP16 Tensor dense ~106.8 TFLOPS; DX12 FL 12_2 + RT cores |
 
 ### Gaming: first short check (incomplete)
 
@@ -147,6 +151,14 @@ This is the exact set of parts and software needed to reproduce the working **J6
    - Gen2 x16 + volatile SS0/SS1 compute unlock: FP32 ~13.3 TFLOPS and FP16 Tensor dense ~106.8 TFLOPS measured at ~1.86 GHz (theoretical ceilings at 2.1 GHz: 15.0 / 120.4 TFLOPS); CUDA-core FP16 ~26.9 TFLOPS. Display works without it, but the card otherwise stays Gen1 with reduced SM clock/speed selectors. On the test unit the task `50HX Gen2 Auto` runs it automatically at each Windows start.
    - `windows/win_pdisp_v2_read_fixed.py` and `win_hdmi_extra_probe.py` — read-only diagnostics.
 
+### C. PCIe Gen3 x16 — HS58 + `50HX Gen3 Auto` (current main, verified 2026-12-31)
+
+PCIe Gen3 x16 is now part of the working setup (together with 68 SM and J3 DP 200 Hz). Requirements: **BIOS PCIe slot speed = Gen3**, **Intel iGPU connected at boot** alongside CMP DP, and **`50HX Gen2 Auto` disabled**.
+
+1. **UEFI: HS58 (current main for 68 SM + Gen3)** — `uefi/hs58/50HXUNLK_HS58_68SM_GEN3.EFI` (628,818 B, SHA256 `200E2BA3ABDE5611E436CBB5A2AEEEEE0D1366A830E3AD43F2A9CFA4D60EA8A7`), deploy as `\EFI\50HX\50HXUNLK.EFI` (back up the old one). HS58 = HS57 68 SM + Gen3 capability preservation; log `\hs58_log.txt`. `uefi/hs56/50HXUNLK_HS56.EFI` (stable 56 SM) and `uefi/hs57/50HXUNLK_HS57_68SM.EFI` remain as stable / previous experimental builds.
+2. **Windows scripts** — copy `windows\win_gen3_auto.py`, `windows\nv_rm_gen3.py`, `windows\gen3_auto_start.ps1`, `windows\set_refresh.ps1`, `windows\register_gen3_task.ps1` to `C:\TEST`; run elevated `powershell -ExecutionPolicy Bypass -File C:\TEST\register_gen3_task.ps1`. It registers `50HX Gen3 Auto` (LogonTrigger +35 s, Interactive/Highest), waits for `50HX Display Auto`, blanks the monitor, does RM `SET_PCIE_SPEED(2)` → 6 s → `SET_PCIE_SPEED(3)` in **P8**, verifies `cur=Gen3 x16`, wakes the monitor and sets **2560×1440 @ 200 Hz**.
+3. **What happens per cold boot:** `50HX Display Auto` (replay + UPHY DP) → `50HX Gen3 Auto` (P8 → Gen2 → Gen3 → 200 Hz). The monitor blanks briefly once during training. The GPU may sit in P0 (~80 W) at 200 Hz after training while the trained Gen3 link remains. Logs: `C:\TEST\win_gen3_auto_log.txt`, `C:\TEST\gen3_auto_task_log.txt`, `C:\TEST\display_auto_start_log.txt`; full evidence: `logs/PCIE_GEN3_UNLOCK_20261231.md`.
+
 ### Quick install order
 
 1. Solder the hardware: J6 HDMI list above and/or J3 DP BOM from `hardware/J3_BOM.md`; **make sure Q841 / R1520 / R1546 are not populated**, **R1365 = 1 kΩ is populated** (J6), and for J3 **R1368 = 1 kΩ and Q853 are populated**.
@@ -165,17 +177,22 @@ Because the replay/UPHY switch are volatile, the test unit has two Scheduled Tas
 |---|---|---|
 | `50HX Gen2 Auto` | `windows\gen2_auto_start.ps1` → `win_gen2_kick.py` | waits for `nvlddmkm`/`nvidia-smi`, then trains PCIe to Gen2 x16 and applies the SS0/SS1 compute unlock |
 | `50HX Display Auto` | `windows\display_auto_start.ps1` → `win_step5b_replay.py --execute` + profile switch (`win_uphy_dp_switch.py` / `win_uphy_hdmi_switch.py`) | 30 s delay, waits for driver + 8 s, re-locks DispPLL / re-runs UPHY, applies `display_profile.txt` (`DP` default / `HDMI` / `DP_ONCE`); logs `display_auto_start_log.txt` |
+| `50HX Gen3 Auto` | `windows\gen3_auto_start.ps1` → `win_gen3_auto.py` + `nv_rm_gen3.py` + `set_refresh.ps1` | **HS58 Gen3:** waits for Display Auto, blanks the monitor, waits for P8/Disabled, RM `SET_PCIE_SPEED(2)` → 6 s → `SET_PCIE_SPEED(3)` retries, verifies `cur=Gen3 x16`, wakes the monitor, sets 2560×1440 @ 200 Hz. Needs iGPU connected at boot. Logs `win_gen3_auto_log.txt` / `gen3_auto_task_log.txt` |
+
+> **With HS58 Gen3:** `50HX Gen2 Auto` must stay **Disabled** (its Gen2 policy overwrites Gen3); register `50HX Gen3 Auto` instead with `windows\register_gen3_task.ps1`. Requirements: BIOS slot Gen3, Intel iGPU connected at boot.
 
 Register them with elevated PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File windows\register_gen2_task.ps1
 powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
+powershell -ExecutionPolicy Bypass -File windows\register_gen3_task.ps1
 ```
 
 > **Correction (2026-12-28):** an earlier revision of this README claimed the display "survived a full shutdown/cold boot without autostart". That was wrong: the logs show the silent `50HX Display Auto` task ran 20:47:09–20:47:21 right after the 20:46 cold boot and brought the display up. Without the tasks (or manual replay + display profile switch) the image does not come up after a reboot.
 
 ### Known limitations
+- **PCIe Gen3 x16 (HS58 + `50HX Gen3 Auto`, experimental):** Requires BIOS slot **Gen3**, **Intel iGPU connected at boot** (boot-time display init lets the CMP reach P8; without iGPU the CMP stays P0, DPMS-off does not bring it to P8 and RM returns `0x56`; hot-plugging the iGPU after boot does not reproduce it) and `50HX Gen2 Auto` **Disabled**. The monitor blanks briefly during training; after training at 200 Hz the GPU may sit in P0 while Gen3 remains trained. Volatile EFI + Windows RM request. **Do not force P8 via NVAPI with an active display** (caused `nvlddmkm` BSOD `0x7e` on the test unit).
 
 - The Windows replay and display profile switch are **volatile**: a reboot/driver reset restores GSP-managed state (`E8C0/E8D0`), so the display does **not** come up on its own after a reboot. On the test unit the `50HX Display Auto` task re-runs the replay + profile switch automatically at each Windows start; without the task, run them manually.
 - `R1621–R1628` in the tested build are 0 Ω solder bridges and **work fine at 2560×1440 @ 144 Hz**; 5.6 Ω is the BOM value (reference 6.04 Ω) — replacing them is optional extra signal-integrity margin for higher TMDS rates, not a known problem.
@@ -195,7 +212,7 @@ powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 - **Dead TPC / SM unlock (done 2026-12-29; GPC4 solved 2026-12-31):** all 8 fused-off TPCs mapped: GPC2 TPC5 (TPC01) clean; GPC5 TPC1 (TPC02) enables but has a deterministic DXR defect (~3.9 % missed rays); GPC4 TPC0/1/3/4/5 are clean, TPC2 is defective (CUDA illegal memory access); GPC4 reachability barrier (GR/ring topology latch) was solved by **two-pass PCIe FLR** (HS57) → **68 SM** (56 + 10 GPC4 + 2 TPC01). Shipped as `uefi/hs57/50HXUNLK_HS57_68SM.EFI` + experimental single/cumulative GPC4 builds `uefi/hs57/experimental/`; stable HS56 remains 56 SM.
 - **USB-C port (hardware mod candidate):** the PG150 PCB is the full RTX 2080 Ti layout and the boardview has the USB-C connector footprint `CON_USB_024_SMT_RA_F_100X096_B` plus `USBC_VBUS`, `USB_CC1/CC2`, `5V_VCONN`, `PS_USBC_*` nets — just unpopulated. HS56 already exposes `10de:1ad6` (USB 3.1 xHCI) and `10de:1ad7` (UCSI), so with connector + BOM soldered USB-C could work; BOM/feasibility to be checked from boardview when desired.
 - **Optional HDCP / DRM test:** our Stage A2 keys disable HDCP (`RmDisableHdcp22=1` etc.). On the test unit `RmDisableHdcp22` was removed from key `0003` (backup kept) — display, HDMI audio and codecs kept working; protected DRM playback has not been verified yet (may fail if CMP lacks HDCP keys). Does not affect games/HDR otherwise.
-- **Optional PCIe Gen3 / ReBAR research** (Gen2 x16 already works): earlier HS revisions already cleared the Gen3 shadows (`0x21250`, `0x2157C`, `0x21580`) and set Gen3 link policy, but the link still trained at Gen2, so further Gen3 work needs deeper fuse/strap research (earlier attempts to catch the fuse-programming window with the **RP2350A** glitch rig — NVVDD/PWMVID dips around PEX_RST release — and direct fuse burn/append attempts did not succeed either). ReBAR is parked on the test board: the ASRock H110 Pro BTC+ P1.10 exposes a 64 MiB BAR1 and places all windows below 4 GiB; enabling ReBAR would require a modified UEFI (ReBarDxe / large prefetchable window) plus driver work.
+- **PCIe Gen3 / ReBAR:** PCIe **Gen3 x16 is done** (HS58 + `50HX Gen3 Auto`, 2026-12-31 — `logs/PCIE_GEN3_UNLOCK_20261231.md`; BIOS slot Gen3, iGPU at boot, `50HX Gen2 Auto` disabled). Remaining quirk: CMP does not self-drop P-state; iGPU-at-boot/P8 is needed for the RM request. **ReBAR is parked** on the test board: ASRock H110 Pro BTC+ P1.10 exposes a 64 MiB BAR1 and places all windows below 4 GiB; enabling ReBAR would require modified UEFI (ReBarDxe / large prefetchable window) plus driver work.
 
 ---
 
@@ -377,6 +394,14 @@ HS57 = HS56 slim stack + volatile two-pass PCIe FLR topology unlock:
 
 Tested on the unit: **68 SM** with GPC4 TPC0,1,3,4,5 + GPC2 TPC01 (TPC2 defective, excluded). All single/cumulative variants (58/60/62/64/66 SM) are in `uefi/hs57/experimental/`; `50HXUNLK_HS57_68SM.EFI` SHA256 `613254ABF0B9099E92E0FDD9D9587E799E9686B31DB619DFA96B671F5D1DC5C9`. Details: `uefi/hs57/README.md`, `logs/GPC4_FLR_UNLOCK_20261231.md`.
 
+### 0c. UEFI: HS58 — 68 SM + persistent PCIe Gen3 capability (current main, `uefi/hs58/`)
+
+HS58 is HS57 68 SM plus the Gen3 capability fix. In Pass 2 after the PCIe FLR, `EN_SW_OVERRIDE=1` is forced to 0, Row-0 is re-sensed to clear the silicon `DISABLE_SW_OVERRIDE` latch, all 960 fuse shadows are restored from a snapshot taken **before** `EN=0` (so GPC4/PES/TPC/RT/codec shadows survive), and Gen3 policy is applied without an EFI `TLS=3` write. The two Row-0 keys `0x21324=4` / `0x215A8=1` are attempted for HS46 parity (`[HS58] ROW0_KEYS`); readback is `0/0` on the test card — they don't stick but do no harm.
+
+Verified live state in Windows: GPU `CAP=00453d03`, `CAP2=0e`, `CTL2=0003`; root `CAP=0261ad03`, `CTL2=0043`; `8841C=20b48d00`, `8C1C0=00130036`, `8C2C0=060731b2`, `8872C=0`, `21250/2157C/21580=0`; device Code 0, 68 SM, DP 200 Hz. After RM `SET_PCIE_SPEED(2→3)` in P8: GPU-Z `PCIe x16 3.0 @ x16 3.0`; direct PCIe config under load GPU `CAP=00454d03`, `CTL2=0003`, `STA=1103`, `STA2=001f`; root `CAP=0261ad03`, `CTL2=0043`, `STA=d103`, `STA2=001e`.
+
+Prebuilt: `uefi/hs58/50HXUNLK_HS58_68SM_GEN3.EFI` — 628,818 B, SHA256 `200E2BA3ABDE5611E436CBB5A2AEEEEE0D1366A830E3AD43F2A9CFA4D60EA8A7`. Details: `uefi/hs58/README.md`, `logs/PCIE_GEN3_UNLOCK_20261231.md`.
+
 ### 1. UEFI: HS54 = HS53 + volatile RT-core unlock (`uefi/hs54/`, historical — included in HS56)
 
 Based on the 40HX/CMP unlocker work, extended with 7 gates and TU102 display bring-up:
@@ -477,13 +502,18 @@ The replay is volatile: a reboot/driver reset restores `E8C0/E8D0` and the displ
 
 ---
 
+### 5. Post-boot PCIe Gen3 training (HS58 + `50HX Gen3 Auto`)
+
+Windows driver init preserves Gen3 capability from HS58 but leaves the link at Gen1/Gen2 until the RM speed request runs in P8. `windows\win_gen3_auto.py` (called by `windows\gen3_auto_start.ps1` from scheduled task `50HX Gen3 Auto`, LogonTrigger +35 s, Interactive/Highest) opens `\\.\NvAdminDevice`, checks RM `GEN_INFO`, waits for `50HX Display Auto` to finish (in the wrapper), blanks the monitor(s) via DPMS and waits for `P8 + display_active=Disabled`, sends RM `NV2080_CTRL_CMD_BUS_SET_PCIE_SPEED (0x20801805)` speed 2, waits 6 s, sends speed 3 (retries up to 12× at 1 s), verifies `cur=Gen3 x16`, wakes the monitor and sets 2560×1440 @ 200 Hz via `set_refresh.ps1 -Hz 200`. `50HX Gen2 Auto` stays Disabled. iGPU must be connected at boot (GPU needs to be in P8; otherwise RM returns 0x56). Do not force P8 via NVAPI with active display (BSOD 0x7e on test unit). Full evidence: `logs/PCIE_GEN3_UNLOCK_20261231.md`.
+
 ## Reproducing from scratch (summary)
 
 1. Populate J6 HDMI per `hardware/J6_BOM.md` (solder **R1365 = 1 kΩ**; remove/do not install `Q841`, `R1520`, `R1546`; keep `R1644`) and/or J3 DP per `hardware/J3_BOM.md` (solder **R1368 = 1 kΩ**, J3 connector, 8 lane caps, **Q853 mandatory**, AUX/HPD parts).
-2. Deploy `uefi/hs56/50HXUNLK_HS56.EFI` (stable 56 SM; or experimental `50HXUNLK_HS56_58SM.EFI`) as `\EFI\50HX\50HXUNLK.EFI` on the ESP (backup original), boot it. On Linux, `sudo bash uefi/hs56/install-linux.sh` copies it and creates/updates the `50HX Unlock` boot entry automatically (Secure Boot: sign a copy with `sign-efi.sh` and pass `--efi`; for the experimental build pass `--efi 50HXUNLK_HS56_58SM.EFI`).
+2. Deploy **HS58** (`uefi/hs58/50HXUNLK_HS58_68SM_GEN3.EFI`) as `\EFI\50HX\50HXUNLK.EFI` for 68 SM + Gen3 (or stable `uefi/hs56/50HXUNLK_HS56.EFI` for 56 SM without GPC4/Gen3; older experimental `uefi/hs57/50HXUNLK_HS57_68SM.EFI` = 68 SM without the Gen3 fix). On Linux, `sudo bash uefi/hs58/install-linux.sh` copies it and creates/updates the `50HX Unlock` boot entry (Secure Boot: sign with `sign-efi.sh` and pass `--efi`).
 3. Apply the `vbios` override + JSON keys from `windows/apply_vbios_override_stageA2_test.ps1 -Execute` (cold boot).
 4. Run `python C:\TEST\win_step5b_replay.py --execute`; set `C:\TEST\display_profile.txt` to `DP` (J3) or `HDMI` (J6) and run `win_uphy_dp_switch.py` / `win_uphy_hdmi_switch.py` (or let `50HX Display Auto` do both at Windows startup).
 5. Connect KG277R to J3 DP (select 2560×1440 @ 200 Hz native; enable OC 245 Hz in the monitor OSD) or to J6 HDMI (2560×1440 @ 144 Hz). With HS56 you also get the **KG277R (NVIDIA High Definition Audio)** playback endpoint (HDMI mode), RT cores (DX12 FL 12_2 / Vulkan RT), and NVENC/NVDEC/NVJPG codecs; the experimental 58 SM build adds +2 SM.
+6. For **HS58 Gen3 + 200 Hz auto:** keep BIOS PCIe slot = **Gen3**, keep the **Intel iGPU connected at boot**, disable `50HX Gen2 Auto`, copy the Gen3 Windows scripts to `C:\TEST` and run `register_gen3_task.ps1`; cold boot should end with Gen3 x16 + 2560×1440 @ 200 Hz automatically. Details: `logs/PCIE_GEN3_UNLOCK_20261231.md`.
 
 ---
 
@@ -580,6 +610,10 @@ Note that a greyed-out control is an NVIDIA App/driver feature gate, not a hardw
 ---
 
 ## Evidence and logs
+- `logs/PCIE_GEN3_UNLOCK_20261231.md` — PCIe Gen3 x16: HS58 changes, P8/iGPU condition, RM `SET_PCIE_SPEED(2→3)` sequence, 200 Hz restore, BSOD caution, cold-boot proof.
+- `uefi/hs58/README.md`, `uefi/hs58/50HXUNLK_HS58_68SM_GEN3.EFI` — HS58 source/build/EFI (SHA256 `200E2BA3…EA8A7`), 68 SM + Gen3 capability.
+- `logs/hs58_boot_log.txt`, `logs/hs58_gen3_cold_boot_task_log.txt`, `logs/hs58_win_gen3_auto_log.txt`, `logs/hs58_gen3_under_load_watch.txt`, `logs/hs58_gen3_before_rm_snapshot.txt` — HS58 EFI log, automatic cold-boot task log, RM log, direct `LnkSta` under load (`1103`/`d103`) and pre-RM capability snapshot.
+- `windows/win_gen3_auto.py`, `windows/nv_rm_gen3.py`, `windows/gen3_auto_start.ps1`, `windows/set_refresh.ps1`, `windows/register_gen3_task.ps1` — Gen3 training + 200 Hz restore scripts and task registration.
 
 - `logs/hs56_slim_58sm_log.txt` — HS56 slim 58 SM boot log (`[SLIM] GSP cpuctl wait i=99 val=00000010`, `[HS54] RT_TTU_EN=1`, `[TPC01] EN=1`, `[HS56] CODEC POST` NVDEC `7→6` / NVENC `3→2` / NVJPG `1`, `[HS53] PASS=1`).
 - `logs/HS56_SLIM_CODECS_20261229.md` — HS56 slim + codec unlock summary, register map, SHA256s, ffmpeg proof.
@@ -624,7 +658,7 @@ This work builds on:
 - [Panchovix/nvidia-windows-vbios-vix-loader](https://github.com/Panchovix/nvidia-windows-vbios-vix-loader) — `vbios` override loader/verification.
 - NVIDIA open-gpu-kernel-modules / nouveau register knowledge for TU102/SOR/HEAD/UPHY.
 
-CMP 50HX (TU102) adaptation, J6 hardware bring-up, R1365 bias fix, VBIOS v2 override, Windows Step-5B replay: **He & worm shadow**, 2026-12-28; HS56 slim + RT/codecs: 2026-12-29; J3 DisplayPort 1.4 (2560×1440 @ 200/245 Hz) + Q853 fix: 2026-12-30; HS57 GPC4 two-pass PCIe FLR 68 SM: 2026-12-31.
+CMP 50HX (TU102) adaptation, J6 hardware bring-up, R1365 bias fix, VBIOS v2 override, Windows Step-5B replay: **He & worm shadow**, 2026-12-28; HS56 slim + RT/codecs: 2026-12-29; J3 DisplayPort 1.4 (2560×1440 @ 200/245 Hz) + Q853 fix: 2026-12-30; HS57 GPC4 two-pass PCIe FLR 68 SM: 2026-12-31. HS58 PCIe Gen3 x16 + 200 Hz auto-restore: 2026-12-31.
 
 ---
 
