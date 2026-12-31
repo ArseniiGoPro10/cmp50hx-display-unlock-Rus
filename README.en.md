@@ -2,7 +2,7 @@
 
 **First public display output on an NVIDIA CMP 50HX (TU102, `10de:1e09`).**
 
-**First public RT-core unlock on CMP 50HX (TU102): all 56 RT cores (TTU) enabled and verified under DXR and Vulkan ray tracing (HS54).**
+**First public RT-core unlock on CMP 50HX (TU102): all 56 RT cores (TTU) enabled and verified under DXR and Vulkan ray tracing (HS54, included in HS56).**
 
 **DisplayPort 1.4 (J3) unlocked: 2560×1440 @ 200 Hz native and 245 Hz OC verified (HS56 + VBIOS override v2).**
 
@@ -13,6 +13,7 @@
 [![Release](https://img.shields.io/github/v/release/ArseniiGoPro10/cmp50hx-display-unlock?label=release&color=blue)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock/releases/tag/v1.7-dp-2k245)
 [![GPU](https://img.shields.io/badge/GPU-CMP%2050HX%20%2F%20TU102-76B900)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 [![HDMI](https://img.shields.io/badge/HDMI-2560%C3%971440%40144%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
+[![DP](https://img.shields.io/badge/DisplayPort-2560%C3%971440%40200%E2%80%93245%20Hz-brightgreen)](https://github.com/ArseniiGoPro10/cmp50hx-display-unlock)
 
 ## Status (2026-12-30)
 
@@ -20,7 +21,7 @@
 - ✅ **HS56 slim + media codecs (2026-12-29):** the UEFI payload is now **~2.8× smaller** (1,742,266 B → **624,673 B** stable / **625,147 B** experimental) while keeping J6 HDMI display, HDMI audio and RT cores. HS56 adds a **volatile media-codec unlock** — NVDEC (status `0x21C24` `7→6`), NVENC (`0x21D68` `3→2`), NVJPG (`0x21C0C` `1`) — verified with `ffmpeg`: `h264_nvenc`, `hevc_nvenc`, `h264_cuvid`, `hevc_cuvid` all return 0, and `nvidia-smi` shows encoder/decoder utilization. No fuse/OTP/SPI writes. Two builds: **stable 56 SM** `uefi/hs56/50HXUNLK_HS56.EFI` (recommended) and **experimental 58 SM** `uefi/hs56/50HXUNLK_HS56_58SM.EFI` (TPC01; see the warning below).
 - ✅ **RT cores unlocked (HS54, included in HS56):** all 56 RT cores (TTU) are enabled via the volatile `OPT_SM_TTU_EN` shadow `0x21168 = 1`. Verified by DXDIAG Feature Level 12_2, Vulkan ray-tracing extensions (`VK_KHR_ray_query`, `VK_KHR_ray_tracing_pipeline`, `VK_KHR_acceleration_structure`, `VK_NV_ray_tracing`), and a ray-query stress test: 4.19B rays in 0.556 s (~7.54 G ray/s), 167.8B rays in 22.57 s (~7.43 G ray/s), all hits correct, GPU 100 %, 49→63 °C, no errors. Also verified with a D3D12 DXR test (`tools/dxr_probe`): Feature Level 12_2, `RaytracingTier = 20`, RTPSO + `DispatchRays` 2,097,152,000 rays in 0.4035 s (5.20 G ray/s), all hits correct (92→147 W, 49.5→55.2 °C). No fuse/SPI writes — volatile. Public search (2026-12-29) found no earlier verified RT-core unlock on CMP 50HX — previous public RT-core unlock was only for CMP 40HX (TU106).
 - ✅ **Dead TPC/SM unlock experiments (HS54-based one-shot UEFI probes, local):** two of the eight fused-off TPCs were re-enabled individually with volatile fuse-shadow writes. **TPC01 (GPC2 TPC5)** is a clean win: SM 56 → 58, CUDA/DXR/Vulkan all exact, 2K DXR visual test 0 missing pixels, ~+3.7 % speed. **TPC02 (GPC5 TPC1)** also enables (+2 SM) and passes CUDA/Vulkan, but DXR `TraceRay` drops ~3.9 % of rays deterministically (8×8 tiles, frequency-independent 600–1800 MHz). **GPC4 (6 TPC / 12 SM)** is not reachable: after clearing GPC + PES + TPC shadows, `GR_TOPO`/`RING_ENUM_GPC` stay at 5 GPCs and Windows boot fails with PF FLR. The stable HS56 build keeps stock TPCs (56 SM); the tested 58 SM slim build is shipped as experimental `uefi/hs56/50HXUNLK_HS56_58SM.EFI` (see warning below). Probes are one-shot and volatile.
-- ✅ **HDMI audio now works too (HS53, dynamic BAR relay; included in HS54):** Windows sees **NVIDIA High Definition Audio** (PCI `10de:10f7` → codec `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091`) with the active and default endpoint **KG277R (NVIDIA High Definition Audio)**. The GPU's USB 3.1 (`10de:1ad6`) and UCSI (`10de:1ad7`) functions are exposed as well.
+- ✅ **HDMI audio works too (HS53, dynamic BAR relay; included in HS56):** Windows sees **NVIDIA High Definition Audio** (PCI `10de:10f7` → codec `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091`) with the active and default endpoint **KG277R (NVIDIA High Definition Audio)**. The GPU's USB 3.1 (`10de:1ad6`) and UCSI (`10de:1ad7`) functions are exposed as well.
 - ✅ **DisplayPort (J3 / DP 1.4) works too (2026-12-30): 2560×1440 @ 200 Hz native and 245 Hz OC** verified on Titan Army KG277R via J3 with HS56 + VBIOS override v2 (HBR3 ×4, 8 bpc; no DSC required for 245 Hz). Full J3 BOM, pinout and wiring: `hardware/J3_BOM.md`. **Important:** on our CMP 50HX, **Q853** (dual N-MOS SC70-6, 2N7002DW) was unpopulated from the factory — without Q853 the IFPE AUX path is open, the DP sink is never detected and J3 has no image; after populating Q853 the DP link trained and 200/245 Hz worked. J6 HDMI and J3 DP share the single UPHY switch, so one output is active at a time (profile switch; HDMI stays as fallback).
 
 This repository documents how a display-less CMP 50HX mining card was made to output **2560×1440 @ 144 Hz over HDMI (J6)** and **2560×1440 @ 200 Hz native / 245 Hz OC over DisplayPort 1.4 (J3)** on a **Titan Army KG277R** monitor, **without reflashing the SPI VBIOS and without patching `nvlddmkm.sys`**.
@@ -32,7 +33,7 @@ The final working path is a combination of:
    - **TMDS:** C2080–C2087 (8× 0.1 µF), R1621–R1628 (8× 5.6 Ω BOM; 0 Ω bridges in the tested build, works at 1440p144), R1591–R1598 (8× 510 Ω), LB805–LB812 (8× BLM15AG601SN1D).
    - **Switches / ESD:** Q851, Q860 (2× 2N7002), Q839, Q840 (2× 2N7002DW), D816, D817 (2× BESD0P2RF-02LRH).
    - **DDC / HPD passives:** C2046, C2055 (2× 0.1 µF), C2054, C2056 (2× 10 nF), C2121 (100 pF), C2114, C2122 (2× 180 pF), R1582, R1583 (2× 2 kΩ), R1589, R1590 (2× 100 kΩ), R1566 (10 kΩ), R4030 (100 kΩ), R1543, R1526 (2× 10 kΩ), R1631 (10 kΩ), R1644 (10 kΩ), R1647, R1648 (2× 100 kΩ), R1634 (0 Ω 0603), plus **R1365 (1 kΩ)**.
-   - **Pre-existing:** U825, C2116, C2112, C2108, R1612, Q858, R1641, R1643.
+   - **Pre-existing:** U825, C2116, C2112, C2108, R1612, Q858, R1641 (plus R1619/R1608 on J3). **Q853 is NOT populated from the factory and must be added for J3 DP** — see `hardware/J3_BOM.md`.
    - **Removed / do not install:** Q841, R1520, R1546 (AUX/strap boot conflict), plus full DNP list below.
    - **J3 DisplayPort (optional second output):** see the J3 BOM in `hardware/J3_BOM.md` — J3 connector, 8 lane AC caps, AUX/HPD/mode parts, **R1368 (1 kΩ)** and **Q853 (2N7002DW, mandatory — was unpopulated from factory on our CMP)**.
 2. **UEFI:** **HS56 slim** (`uefi/hs56/`) — the HS54 stack (7-gate PDISP/PMGR/DispPLL/UPHY display bring-up, `0x8A15C = 0xF` to expose the hidden TU102 HDA/USB/UCSI PCI functions, dynamic free-hole BAR relay for HDA, volatile RT-core unlock `0x21168 = 1`) in a ~2.8× smaller slim build, plus the volatile media-codec unlock (NVDEC/NVENC/NVJPG). Works for both J6 HDMI and J3 DisplayPort. Stable 56 SM is recommended; experimental 58 SM adds TPC01.
@@ -48,9 +49,10 @@ The final working path is a combination of:
 | Item | Value |
 |---|---|
 | GPU | NVIDIA CMP 50HX, TU102, PCI `10de:1e09`, 10 GiB GDDR6 320-bit |
-| Active SMs | 56 (28 TPC; 8 TPC / 16 SM defective in fuses) |
+| Active SMs | 56 stock (28 TPC; 8 TPC / 16 SM fused off); experimental HS56 58 SM build adds TPC01 (+2 SM); GPC4 is unreachable via volatile shadows |
 | Board | PG150-based CMP |
 | Monitor | Titan Army KG277R, 27" 2560×1440, native 200 Hz, OC 245 Hz, HDMI 2.0b + DP 1.4 |
+| Display outputs | **J6 HDMI 2560×1440 @ 144 Hz** + **J3 DisplayPort 1.4 2560×1440 @ 200 Hz native / 245 Hz OC** (shared UPHY switch: one active at a time, selected by `display_profile.txt`) |
 | Driver | 621.47 / `32.0.16.2147` (device-ID-patched for CMP; no display patches) |
 | Result | **2560×1440 @ 144 Hz over HDMI (J6)** + **2560×1440 @ 200 Hz native / 245 Hz OC over DisplayPort 1.4 (J3)** + **HDMI audio** (KG277R — NVIDIA High Definition Audio); PCIe Gen2 x16 (retrained at logon by `50HX Gen2 Auto`); FP32 ~13.3 TFLOPS, FP16 Tensor dense ~106.8 TFLOPS; DX12 FL 12_2 + RT cores |
 
@@ -126,6 +128,7 @@ This is the exact set of parts and software needed to reproduce the working **J6
 2. **VBIOS software override v2** (`vbios/cmp50hx_vbios_override_v2.bin`, 328 704 B, SHA256 `bfc04dd48d46dc14577b179f57735c64ffd2df361cae1e422391e2a4156cfdab`)
    - SPI VBIOS stays **original** — never reflash SPI for this route.
    - Run elevated: `powershell -ExecutionPolicy Bypass -File windows\apply_vbios_override_stageA2_test.ps1 -Execute` (edit `$VbiosPath`/paths to your folder first). This writes `vbios` REG_BINARY to GPU class key `0003` and the Stage A2 RM keys (`EnableGpuFirmware=1`, `RMEnableIMP=0`, `RmDisableDisplayMux=17`, `RMDisableDispNotifyCfgCmd=1`, `RmDisableOptimalPowerForPadlinkPll=1`, `RMDisableDispClkDisablement=1`, `RmDisableHdcp22=1`, `RMI2cValidatedPortMask=0x3FF`, `RMI2cRevalidateDdcPortWAR=1`, etc.).
+   - The same override already contains the **J3 DisplayPort** tables (DCB[1] `or=4`/IFPE, AUX4/CCB7, connector 2, HPD GPIO18, HBR3 ×4, DP PADCTL/LEVELS) — no v3 needed.
    - Cold boot (full power off/on or full restart) once after applying.
 
 3. **Windows Step-5B replay** (`windows/win_step5b_replay.py`)
@@ -167,16 +170,17 @@ powershell -ExecutionPolicy Bypass -File windows\register_gen2_task.ps1
 powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 ```
 
-> **Correction (2026-12-28):** an earlier revision of this README claimed the display "survived a full shutdown/cold boot without autostart". That was wrong: the logs show the silent `50HX Display Auto` task ran 20:47:09–20:47:21 right after the 20:46 cold boot and brought the display up. Without the tasks (or manual replay + UPHY switch) the image does not come up after a reboot.
+> **Correction (2026-12-28):** an earlier revision of this README claimed the display "survived a full shutdown/cold boot without autostart". That was wrong: the logs show the silent `50HX Display Auto` task ran 20:47:09–20:47:21 right after the 20:46 cold boot and brought the display up. Without the tasks (or manual replay + display profile switch) the image does not come up after a reboot.
 
 ### Known limitations
 
-- The Windows replay/UPHY switch are **volatile**: a reboot/driver reset restores GSP-managed state (`E8C0/E8D0`), so the display does **not** come up on its own after a reboot. On the test unit the `50HX Display Auto` task re-runs the replay + UPHY switch automatically at each Windows start; without the task, run them manually.
+- The Windows replay and display profile switch are **volatile**: a reboot/driver reset restores GSP-managed state (`E8C0/E8D0`), so the display does **not** come up on its own after a reboot. On the test unit the `50HX Display Auto` task re-runs the replay + profile switch automatically at each Windows start; without the task, run them manually.
 - `R1621–R1628` in the tested build are 0 Ω solder bridges and **work fine at 2560×1440 @ 144 Hz**; 5.6 Ω is the BOM value (reference 6.04 Ω) — replacing them is optional extra signal-integrity margin for higher TMDS rates, not a known problem.
 - **No BIOS/POST picture:** on the test unit the monitor shows nothing during POST/UEFI (no BIOS screen, no boot logo) — the first visible image is the **Windows login screen**, once the driver is up. So BIOS/UEFI setup and boot menus are currently not accessible on J6 HDMI.
 - **HS (HS51–HS56) is required on every boot** (verified 2026-12-28): a one-boot test that bypassed HS via UEFI BootNext (booting straight to Windows Boot Manager) produced **no display output**; without the pre-OS chain the card does not come up even in Windows. The next boot returned to the normal HS-first BootOrder automatically (`BootNext` is one-shot).
 - **J6 HDMI and J3 DP share the single UPHY PADLINK_F switch** (`0x611754`): only one output is active at a time — choose `DP` or `HDMI` in `display_profile.txt`. 2560×1440 @ 245 Hz over J3 is verified at 8 bpc (HBR3 ×4); 10 bpc at 245 Hz would require DSC (not needed for 8 bpc).
-- **HDMI audio needs the HS53/HS54 dynamic BAR relay:** at stock the GPU is single-function (`header type 0x00`); `0x8A15C = 0xF` exposes fn1 HDA `10de:10f7` (plus USB `10de:1ad6` and UCSI `10de:1ad7`), but the GPU root port's non-prefetchable window (`F6000000–F6FFFFFF` on the test board, 16 MiB) is fully consumed by GPU BAR0, so Windows reports Code 12 (`CM_PROB_NORMAL_CONFLICT`) for the 16 KiB HDA BAR. HS53 scans the UEFI memory map + PCI buses 0..31 for a free 32 MiB window below 4 GiB, finds the GPU root port by secondary bus number, relays the root-port window there and puts GPU BAR0 at the hole base and HDA BAR0 at `hole + 16 MiB` (two-pass: first treating all memory-map entries including `EfiMemoryMappedIO` as occupied, then falling back to ignoring MMIO entries). On the ASRock H110 Pro BTC+ test board it picks `F3000000` (window `F3000000–F4FFFFFF`, HDA `F4000000`). The previous HS52 revision used hardcoded `E6000000/E7000000` addresses and only worked on that board.
+- **J3 DP optional hardware:** `Q853` is mandatory; `Q856/Q857` (+ the CONFIG1→IFPE_MODE chain) are only needed for DP++/passive HDMI adapters; `U5` (`DP_PWR2` load switch) is not required for a standard passive DP cable (absent on the test unit); `R1601` (CEC) is unused.
+- **HDMI audio needs the HS53+ dynamic BAR relay (included in HS56):** at stock the GPU is single-function (`header type 0x00`); `0x8A15C = 0xF` exposes fn1 HDA `10de:10f7` (plus USB `10de:1ad6` and UCSI `10de:1ad7`), but the GPU root port's non-prefetchable window (`F6000000–F6FFFFFF` on the test board, 16 MiB) is fully consumed by GPU BAR0, so Windows reports Code 12 (`CM_PROB_NORMAL_CONFLICT`) for the 16 KiB HDA BAR. HS53 scans the UEFI memory map + PCI buses 0..31 for a free 32 MiB window below 4 GiB, finds the GPU root port by secondary bus number, relays the root-port window there and puts GPU BAR0 at the hole base and HDA BAR0 at `hole + 16 MiB` (two-pass: first treating all memory-map entries including `EfiMemoryMappedIO` as occupied, then falling back to ignoring MMIO entries). On the ASRock H110 Pro BTC+ test board it picks `F3000000` (window `F3000000–F4FFFFFF`, HDA `F4000000`). The previous HS52 revision used hardcoded `E6000000/E7000000` addresses and only worked on that board.
 - Tested on Windows 11 with driver 621.47 (32.0.16.2147). Other driver versions may need re-validation.
 
 ---
@@ -184,9 +188,9 @@ powershell -ExecutionPolicy Bypass -File windows\register_display_task.ps1
 ## Roadmap / future work
 
 - **Dead TPC / SM unlock experiments (done 2026-12-29):** see the section above and `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`. Out of 8 fused-off TPCs (16 SM): GPC2 TPC5 is clean (+2 SM, 58 SM); GPC5 TPC1 enables (+2 SM) but has a deterministic DXR defect (~3.9 % missed rays, frequency-independent); GPC4 (6 TPC, 12 SM) is unreachable via volatile shadows because `GR_TOPO`/`RING_ENUM_GPC` stay latched at 5 active GPCs (needs VBIOS/DevInit/GSP or fuse/glitch-level work). Both working TPCs together = 60 SM (+3.8–3.9 % speed, DXR ~3.9 % miss). Not baked into the stable HS56; shipped as the experimental 58 SM build `uefi/hs56/50HXUNLK_HS56_58SM.EFI`.
-- **USB-C port (hardware mod candidate):** the PG150 PCB is the full RTX 2080 Ti layout and the boardview has the USB-C connector footprint `CON_USB_024_SMT_RA_F_100X096_B` plus `USBC_VBUS`, `USB_CC1/CC2`, `5V_VCONN`, `PS_USBC_*` nets — just unpopulated. HS54/HS53 already exposes `10de:1ad6` (USB 3.1 xHCI) and `10de:1ad7` (UCSI), so with connector + BOM soldered USB-C could work; BOM/feasibility to be checked from boardview when desired.
+- **USB-C port (hardware mod candidate):** the PG150 PCB is the full RTX 2080 Ti layout and the boardview has the USB-C connector footprint `CON_USB_024_SMT_RA_F_100X096_B` plus `USBC_VBUS`, `USB_CC1/CC2`, `5V_VCONN`, `PS_USBC_*` nets — just unpopulated. HS56 already exposes `10de:1ad6` (USB 3.1 xHCI) and `10de:1ad7` (UCSI), so with connector + BOM soldered USB-C could work; BOM/feasibility to be checked from boardview when desired.
 - **Optional HDCP / DRM test:** our Stage A2 keys disable HDCP (`RmDisableHdcp22=1` etc.). On the test unit `RmDisableHdcp22` was removed from key `0003` (backup kept) — display, HDMI audio and codecs kept working; protected DRM playback has not been verified yet (may fail if CMP lacks HDCP keys). Does not affect games/HDR otherwise.
-- **Optional PCIe Gen3 / ReBAR research** (Gen2 x16 already works): earlier HS revisions already cleared the Gen3 shadows (`0x21250`, `0x2157C`, `0x21580`) and set Gen3 link policy, but the link still trained at Gen2, so further Gen3 work needs deeper fuse/strap research (earlier attempts to catch the fuse-programming window with the **RP2350A** glitch rig — NVVDD/PWMVID dips around PEX_RST release — and direct fuse burn/append attempts did not succeed either).
+- **Optional PCIe Gen3 / ReBAR research** (Gen2 x16 already works): earlier HS revisions already cleared the Gen3 shadows (`0x21250`, `0x2157C`, `0x21580`) and set Gen3 link policy, but the link still trained at Gen2, so further Gen3 work needs deeper fuse/strap research (earlier attempts to catch the fuse-programming window with the **RP2350A** glitch rig — NVVDD/PWMVID dips around PEX_RST release — and direct fuse burn/append attempts did not succeed either). ReBAR is parked on the test board: the ASRock H110 Pro BTC+ P1.10 exposes a 64 MiB BAR1 and places all windows below 4 GiB; enabling ReBAR would require a modified UEFI (ReBarDxe / large prefetchable window) plus driver work.
 
 ---
 
@@ -196,27 +200,27 @@ On this card:
 
 - `NV_FUSE_STATUS_OPT_DISPLAY` (`0x21C04`) reads `1` at power-on; the display engine is floor-swept from the VBIOS point of view.
 - The original CMP VBIOS is displayless: `DCB count=0`, `Connector count=0`, display GPIO functions `0xFF`, BIT display pointers null.
-- The GPU is physically a TU102 with working PDISP/SOR/HEAD hardware. HS48/HS51/HS52/HS53/HS54 clear the volatile fuse shadows (`0x21C04/0x21C08/0x2137C/0x21804 → 0`), wake PDISP (`PMC_ENABLE bit30`) and make `0x610000 = 0xC5700400`.
+- The GPU is physically a TU102 with working PDISP/SOR/HEAD hardware. HS48 and HS51–HS56 clear the volatile fuse shadows (`0x21C04/0x21C08/0x2137C/0x21804 → 0`), wake PDISP (`PMC_ENABLE bit30`) and make `0x610000 = 0xC5700400`.
 - The driver also needs valid display tables; these are supplied through the `vbios` registry override, not SPI.
 
 ---
 
-## HDMI audio: how it was enabled (HS53, dynamic relay; included in HS54)
+## HDMI audio: how it was enabled (HS53, dynamic relay; included in HS56)
 
 At stock the CMP 50HX is a single-function PCI device (`header type 0x00`) and Windows sees no "NVIDIA High Definition Audio". The TU102 die still contains the full HDA function-1 config template inside BAR0 at `0x8a000` (`10de:10f7`, class `040300`, header `0x80`, subsystem `10de:1554`), and the HDA/SOR mask register `0x8A15C` reads `0`.
 
-HS53 (`uefi/hs53/`) does two things right before chainloading Windows:
+HS53 (`uefi/hs53/`, historical; the same audio step is included in HS56) does two things right before chainloading Windows:
 
 1. **Writes `0x8A15C = 0xF`** — the XVE then exposes the hidden multi-function layout: fn0 header type becomes `0x80`, **fn1 = HDA `10de:10f7`**, **fn2 = USB 3.1 xHCI `10de:1ad6`**, **fn3 = UCSI `10de:1ad7`**.
 2. **Relays the GPU BAR window dynamically:** the root port non-prefetchable window (16 MiB on the test board) is completely filled by GPU BAR0, so Windows gives the 16 KiB HDA BAR0 Code 12. HS53 reads the UEFI memory map and scans PCI buses 0..31 (bridge windows + BARs), finds the GPU root port by matching the bridge secondary bus to the GPU bus, searches for a free 32 MiB window below 4 GiB and relays: root-port non-prefetchable window → `[hole, hole+32 MiB)`, GPU BAR0 → `hole`, HDA fn1 BAR0 → `hole+16 MiB`, fn1 command = memory space + bus master. No hardcoded addresses or board IDs; two-pass memory-map handling avoids `EfiMemoryMappedIO` regions in pass 1 and falls back to ignoring them only if no hole is found. On the ASRock H110 Pro BTC+ test board HS53 picks `F3000000` (window `F3000000–F4FFFFFF`, fn0 BAR0 `F3000000`, fn1 BAR0 `F4000000`); the earlier HS52 used fixed `E6000000/E7000000`.
 
-After that Windows binds `PCI\VEN_10DE&DEV_10F7` (Microsoft HDAudBus) and codec `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091` (**NVIDIA High Definition Audio**); the active/default audio endpoint is **KG277R (NVIDIA High Definition Audio)** (monitor EDID advertises LPCM 2-ch 48 kHz). No SPI flash or VBIOS change was needed for audio; the HDA config is in the die. Evidence: `logs/AUDIO_UNLOCK_20261229.md`, `logs/hs53_audio_probe_log_20261229.txt` (and the earlier `logs/hs52_audio_probe_log_20261229.txt`).
+After that Windows binds `PCI\VEN_10DE&DEV_10F7` (Microsoft HDAudBus) and codec `HDAUDIO\FUNC_01&VEN_10DE&DEV_0091` (**NVIDIA High Definition Audio**); the active/default audio endpoint is **KG277R (NVIDIA High Definition Audio)** (monitor EDID advertises LPCM 2-ch 48 kHz). No SPI flash or VBIOS change was needed for audio; the HDA config is in the die. Evidence: `logs/AUDIO_UNLOCK_20261229.md`, `logs/hs53_audio_probe_log_20261229.txt` (and the earlier `logs/hs52_audio_probe_log_20261229.txt`). Audio is available in HDMI mode; in DP mode the monitor's DP audio is not part of this guide.
 
-## RT cores: how they were unlocked (HS54)
+## RT cores: how they were unlocked (HS54, included in HS56)
 
 The TU102 has 56 active SMs and one RT core (Tree Traversal Unit, TTU) per SM on stock CMP 50HX (58/60 SMs with the experimental TPCs from the section below — RT cores follow their SM). On stock CMP 50HX the `OPT_SM_TTU_EN` fuse shadow at BAR0 `0x21168` reads `0` (GeForce TU102 cards read `1`), so the RT cores are disabled even though the driver can expose RT-related UI.
 
-HS54 (`uefi/hs54/`) writes `0x21168 = 1` in the pre-OS payload while the gates are open and `EN_SW_OVERRIDE` (`0x21040`) = 1, then verifies readback: `[HS54] RT_TTU_EN old=00000000 new=00000001 EN=00000001`. It is volatile: reapplied every boot, no fuse/OTP burn, no SPI flash; `EN_SW_OVERRIDE` stays 1 as in HS51–HS53.
+HS54 (`uefi/hs54/`) — and the current HS56 build — writes `0x21168 = 1` in the pre-OS payload while the gates are open and `EN_SW_OVERRIDE` (`0x21040`) = 1, then verifies readback: `[HS54] RT_TTU_EN old=00000000 new=00000001 EN=00000001`. It is volatile: reapplied every boot, no fuse/OTP burn, no SPI flash; `EN_SW_OVERRIDE` stays 1 as in HS51–HS53.
 
 **Public status (checked 2026-12-29):** no earlier verified public report of RT cores / ray tracing working on CMP 50HX was found. Previously, public RT-core unlock was documented only for **CMP 40HX (TU106)** (`Cyridd/cmpunlocker`, `docs/rt-cores.md`, 2026-12-21; plus `shelejonok/cmp40hx-rt-unlock` and `physicsdolphin/nv-uefi-unlocker` notes), with a separate **CMP 90HX (GA102)** report (`cmp.wiki`, 2026-10-16). Earlier CMP 50HX research (`xrip/cmp50hx-unlock`, `docs/CMP50HX.md`, 2026-08-30) exposed RT only at API level (raising the reported RT count) and saw `INVALID_OPCODE` on the first ray-query instruction; `0x21168` read 0 and a signed-Booter write of 1 did not stick; `lx52534/tu102-fuse-map#20` (2026-12-24) confirmed `0x021168 = 0` on five 50HX dies. Writing `0x21168 = 1` before the driver loads, with `EN_SW_OVERRIDE = 1` while the gates are open, makes the RT hardware execute real ray queries — to our knowledge, the first verified public RT-core unlock on CMP 50HX / TU102.
 
@@ -227,7 +231,7 @@ Verified on the test unit (2026-12-29):
 - Vulkan ray-query stress (`tools/rt_stress`, one-triangle BLAS/TLAS, 64 rays per invocation, `hits == total` check): 4,194,304,000 rays in 0.556 s (~7.54 G ray/s); 167,772,160,000 rays in 22.57 s (~7.43 G ray/s); GPU 100 %, 49→63 °C, ~136 W, SM 1860→1845 MHz, no device lost. (32-bit hit counters wrap in the long run but both wrapped equally; the medium run is exact.)
 - DirectX 12 DXR (`tools/dxr_probe`; driver 32.0.16.2147 / 621.47, DXGI adapter `NVIDIA GeForce RTX 2080 Ti` / `10de:1e09`, 9743 MB): `MaxSupportedFeatureLevel = 12_2`, `RaytracingTier = 20` (above SDK enum `1_0=10, 1_1=11, 1_2=12`), `MeshShaderTier = 10`, `VariableRateShadingTier = 2` (`tools/d3d12_caps`); RTPSO + SBT + `DispatchRays` with RayGen `TraceRay` / Miss / ClosestHit: 4,096 rays OK; 104,857,600 rays in 0.0214 s (4.89 G ray/s); 2,097,152,000 rays in 0.4035 s (5.20 G ray/s), all hits correct; 92→147 W, 49.5→55.2 °C, SM 1875 MHz, no device lost. DXR has no GPU software fallback, so these are real RT-core executions.
 - Driver side: no RT/DXR-disable flags in the device class key (`...\Class\{4d36e968-...}\0008`; only `NV_R&T` monitor timings) or `nvlddmkm\Parameters`; the driver reports the adapter as full DXR 1.1+ capable and does not cut RT.
-- Display (J6 HDMI 2560×1440 @ 144 Hz) and HDMI audio unchanged.
+- Display (J6 HDMI 2560×1440 @ 144 Hz; later also J3 DP 2560×1440 @ 200/245 Hz) and HDMI audio unchanged.
 
 Evidence: `logs/RT_UNLOCK_STRESS_20261229.md`, `logs/hs54_rt_probe_log_20261229.txt`; test sources in `tools/rt_stress/`, `tools/dxr_probe/`, `tools/d3d12_caps/`.
 
@@ -250,11 +254,9 @@ TPC01 isolation was verified live in Windows: GPC2 shadows/status all 0, GPC5 ba
 
 Real DXR benchmark note (Bright Memory: Infinite Ray Tracing Benchmark, 2560×1440, RTX High, DLSS Performance): on the clean 58 SM boot one run reached the results screen at 58 FPS (4037 frames, avg 62.15 FPS; GPU 92–98 %, 220–225 W at the 225 W power limit with peaks to 250 W, up to 83.3 °C); another run showed "GPU Crashed or D3D Device Removed" at the end without a Windows TDR event. On the 60 SM boot (TPC02 enabled) it crashed during GPU detection with Display Event 4101 / nvlddmkm Event 153. The CMP 50HX board has a partially unpopulated power-delivery section compared to a full 2080 Ti (missing phases/inductors/bulk caps/MOSFETs), so intermittent instability under sustained ~225 W load is suspected; not yet conclusively separated from benchmark/exit behavior.
 
-Main HS54 remains unchanged (56 SM + RT cores); all TPC probes are local one-shot `BootNext` tests and are not baked into the main EFI. Full register map, probe hashes and per-test results: `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`, `uefi/tpc_probes/README.md`; test tools: `tools/rt_visual/`, `tools/dxr_map/`, `tools/cuda_check/`.
+Stable HS56 keeps stock TPCs (56 SM + RT cores); the tested TPC01 +2 SM build is shipped as experimental `uefi/hs56/50HXUNLK_HS56_58SM.EFI`. The `uefi/tpc_probes/` EFIs are older one-shot HS54-based local probes, not baked into the main EFI. Full register map, probe hashes and per-test results: `logs/TPC_UNLOCK_EXPERIMENTS_20261229.md`, `uefi/tpc_probes/README.md`; test tools: `tools/rt_visual/`, `tools/dxr_map/`, `tools/cuda_check/`.
 
-> **⚠️ Experimental test EFIs are shipped in `uefi/tpc_probes/`** (ready binaries built from HS54 — RT cores, display and audio included): `EXPERIMENTAL_TPC01_GPC2TPC5_58SM.EFI` (58 SM, clean in our tests), `EXPERIMENTAL_TPC02_GPC5TPC1_58SM.EFI` (58 SM, DXR defect ~3.9 %), `EXPERIMENTAL_TPC01_TPC02_60SM.EFI` (60 SM, both, DXR defect). **WARNING: test builds — a probe can hang the GPU, leave no display image, cause TDR/PF FLR/resets or leave you without video output until you restore the stable EFI; back up `\EFI\50HX\50HXUNLK.EFI` and know how to restore it before use. No fuse/OTP/SPI writes; one TPC per boot; restore `uefi/hs54/50HXUNLK_HS54.EFI` (stock 56 SM + RT cores) for daily use.** Details and rollback: `uefi/tpc_probes/README.md`.
-
----
+> **⚠️ Experimental test EFIs are shipped in `uefi/tpc_probes/`** (older ready binaries built from HS54 — RT cores, display and audio included): `EXPERIMENTAL_TPC01_GPC2TPC5_58SM.EFI` (58 SM, clean in our tests), `EXPERIMENTAL_TPC02_GPC5TPC1_58SM.EFI` (58 SM, DXR defect ~3.9 %), `EXPERIMENTAL_TPC01_TPC02_60SM.EFI` (60 SM, both, DXR defect). **WARNING: test builds — a probe can hang the GPU, leave no display image, cause TDR/PF FLR/resets or leave you without video output until you restore the stable EFI; back up `\EFI\50HX\50HXUNLK.EFI` and know how to restore it before use. No fuse/OTP/SPI writes; one TPC per boot; restore `uefi/hs56/50HXUNLK_HS56.EFI` (stable 56 SM + RT cores + codecs, or `uefi/hs56/50HXUNLK_HS56_58SM.EFI` for 58 SM) for daily use.** Details and rollback: `uefi/tpc_probes/README.md`.
 
 ---
 
@@ -317,6 +319,8 @@ Lane capacitor mapping: `C47` → J3.1, `C46` → J3.3, `C41` → J3.4, `C40` �
 
 ## Hardware modifications (J6 HDMI)
 
+(For J3 DisplayPort hardware, BOM and wiring see the section above and `hardware/J3_BOM.md`.)
+
 Schematic reference: PG150 (`boardview2080ti/PG150C03.cad`). J6 is HDMI on **IFPC link A** (GPU `IFPC_TXC/TXD0/1/2` → `C2080–C2087` → `R1591–R1598` / `R1621–R1628` → J6). J3 is DP on **IFPE link A** (not populated in this milestone).
 
 ### Critical: R1365 — missing PHY bias resistor
@@ -344,10 +348,11 @@ The CMP PCB leaves **R1365 (`IFPC_RSET`, G1.BK27 ↔ GND, 1.00 kΩ 0402, bottom 
 
 ### 0. UEFI: HS56 slim — stable 56 SM / experimental 58 SM (`uefi/hs56/`)
 
-HS56 is the current main payload. It is the HS54 stack (display bring-up, `0x8A15C = 0xF` HDA/USB/UCSI, dynamic BAR relay, RT-core shadow `0x21168 = 1`) **slimmed** and extended with a volatile **media-codec unlock**:
+HS56 is the current main payload. It is the HS54 stack (display bring-up for both **J6 HDMI** and **J3 DisplayPort**, `0x8A15C = 0xF` HDA/USB/UCSI, dynamic BAR relay, RT-core shadow `0x21168 = 1`) **slimmed** and extended with a volatile **media-codec unlock**:
 
 - **Slim:** unused blobs, VBIOS dump path and `probe_preload` removed; 64 KB buffered log, ConOut disabled; `--gc-sections`. Size drops from 1,742,266 B to **624,673 B** (stable) / **625,147 B** (experimental), ~2.8× smaller. Because slimming removed most per-line delays, a GSP race surfaced (SEC2 booter read `CPUCTL = 0x00000000` instead of halted `0x10`); fixed with a poll of `0x00110100 & 0x10` up to 2 s before the booter (`[SLIM] GSP cpuctl wait i=99 val=00000010`).
 - **Codecs (volatile shadows, `EN_SW_OVERRIDE = 1`):** NVDEC `0x21378`, `0x21458`, `0x215E0`, `0x21824` → status `0x21C24` `7→6`; NVENC `0x21414`, `0x2145C`, `0x215DC`, `0x21968` → status `0x21D68` `3→2`; NVJPG `0x21370`, `0x21488`, `0x215BC`, `0x2180C` → status `0x21C0C = 1`. Verified with `ffmpeg` (`h264_nvenc`, `hevc_nvenc`, `h264_cuvid`, `hevc_cuvid` rc=0; `nvidia-smi` encoder 5 % / decoder 4 %). No fuse/OTP/SPI writes.
+- **DP support:** the UEFI payload does not touch `UPHY_CFG_CTRL (0x611754)`; J3 route `0x612508 = 0x801` (IFPE link A → SOR0) is the default, and VBIOS override v2 supplies the J3 DP DCB/Connector/AUX4/HBR3 ×4 tables. Output selection is done in Windows via `C:\TEST\display_profile.txt` (`DP` default / `HDMI` / `DP_ONCE`) — verified 2560×1440 @ 200 Hz native and 245 Hz OC.
 - **Experimental 58 SM (optional):** the TPC01 block (GPC2 TPC5: `0x21768`, `0x215F4`, `0x21840` bit 5 → 0, status `0x21C40` → 0) adds +2 SM. Clean in CUDA/Vulkan/DXR/visual tests on the test unit, but it depends on fused-off silicon — **use at your own risk**.
 
 Prebuilt:
@@ -355,9 +360,9 @@ Prebuilt:
 - `uefi/hs56/50HXUNLK_HS56.EFI` — **stable 56 SM**, 624,673 B, SHA256 `0D4AEC0663CDA1B089B9688D8C437220A17F862E1BC872DCD322728D29EDAA9A` (**recommended**)
 - `uefi/hs56/50HXUNLK_HS56_58SM.EFI` — **experimental 58 SM**, 625,147 B, SHA256 `6342F284192435029998A74448D7B1531869EEF3B0E6E07A53616F89E4F147E0`
 
-Details: `uefi/hs56/README.md`, `logs/HS56_SLIM_CODECS_20261229.md`, `logs/hs56_slim_58sm_log.txt`.
+Details: `uefi/hs56/README.md`, `logs/HS56_SLIM_CODECS_20261229.md`, `logs/DP_UNLOCK_20261230.md`, `hardware/J3_BOM.md`, `logs/hs56_slim_58sm_log.txt`.
 
-### 1. UEFI: HS54 = HS53 + volatile RT-core unlock (`uefi/hs54/`)
+### 1. UEFI: HS54 = HS53 + volatile RT-core unlock (`uefi/hs54/`, historical — included in HS56)
 
 Based on the 40HX/CMP unlocker work, extended with 7 gates and TU102 display bring-up:
 
@@ -412,11 +417,13 @@ Target key: `HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc
 
 Do **not** set `RmDisableGsp=1` (BSOD 0x3B) or `RmDisableGspLoad=1` with GSP mode.
 
+On the test unit `RmDisableHdcp22` was removed from key `0003` to unblock HDCP 2.2 (backup kept); display, HDMI audio and codecs were unaffected. Protected DRM playback has not been verified.
+
 `windows/rollback_vbios_override_test.ps1` removes the test keys and restores baseline.
 
 ### 4. Post-boot Step-5B replay + display profile switch (DP / HDMI)
 
-Full GSP-RM (driver 621.47, GSP 620.85.01) resets the display power state during Windows driver init: EFI locks `E8C0=0x10 / E8D0=0x10`, but after Windows `E8C0=0x00 / E8D0=0x01`, so no TMDS despite configured SOR1/HEAD0.
+Full GSP-RM (driver 621.47, GSP 620.85.01) resets the display power state during Windows driver init: EFI locks `E8C0=0x10 / E8D0=0x10`, but after Windows `E8C0=0x00 / E8D0=0x01`, so no display output despite configured SOR/HEAD (the same applies to J3 DisplayPort — replay is required for both outputs).
 
 After each Windows boot, run (elevated):
 
@@ -430,17 +437,18 @@ This repeats the Step-5B sequence from Windows via ThrottleStop/WinRing0 MMIO:
 - mirrors + VGA claim release,
 - temporarily clears `0x211A4`, writes 66 UPHY words, commits, restores fuse.
 
-Then switch the UPHY pad from DP to HDMI:
+Then apply the desired display profile:
 
 ```powershell
-python C:\TEST\win_uphy_hdmi_switch.py
+python C:\TEST\win_uphy_dp_switch.py     # J3 DisplayPort: 0x611754 -> 0xA2000000 (PADLINK_F = DP)
+python C:\TEST\win_uphy_hdmi_switch.py   # J6 HDMI:       0x611754 -> 0xA2000001 (PADLINK_F = HDMI)
 ```
 
-(`0x611754`: `0xA0000000 → 0xA2000001`, PADLINK_F switch mode HDMI.)
+For J3 DP the script writes `(old & 0xFCFFFFFE) | 0x02000000` → `0xA2000000` (matches the FE VBIOS rec4 script); for J6 HDMI `(old & 0xFCFFFFFF) | 0x02000001` → `0xA2000001`.
 
 For **J3 DisplayPort** keep `C:\TEST\display_profile.txt = DP` (default in this repo): `win_uphy_dp_switch.py` writes `0x611754 = 0xA2000000`; J3 route `0x612508 = 0x00000801` (IFPE link A → SOR0) is the default and VBIOS override v2 already contains the J3 DP tables. `display_auto_start.ps1` runs replay + profile switch automatically at Windows startup. For a one-shot DP test set `DP_ONCE` (auto-reverts to `HDMI`); to return to J6 HDMI set `HDMI`.
 
-Resulting state:
+Resulting state (J6 HDMI profile):
 
 - `0xE8C0 = 0x10`, `0xE8D0 = 0x11` (lock bit4=1)
 - `0x612408 = 0x00000F02` (IFPC link A → SOR1)
@@ -448,21 +456,27 @@ Resulting state:
 - HEAD0: `0x6165C0=0x41020038` (HDMI enable bit30=1), AVI/VSI/ACR/GCP active, raster counters running
 - R1365 = 1 kΩ (`IFPC_RSET`)
 
-The replay is volatile: a reboot/driver reset restores `E8C0/E8D0` and the display does not come up by itself. On the test unit the `50HX Display Auto` task (replay + UPHY switch) and `50HX Gen2 Auto` task (`win_gen2_kick.py`) run automatically at each Windows start; without them, run the scripts manually. A persistent host-RM/driver patch remains future work (see `docs/`).
+For **J3 DisplayPort profile**: `0x611754 = 0xA2000000`; route `0x612508 = 0x00000801` (IFPE link A → SOR0); DP link training uses the VBIOS override v2 DP tables; verified 2560×1440 @ 200 Hz native and 245 Hz OC on KG277R (Windows enumerates KG277R on the NVIDIA adapter).
+
+The replay is volatile: a reboot/driver reset restores `E8C0/E8D0` and the display does not come up by itself. On the test unit the `50HX Display Auto` task (replay + profile switch from `display_profile.txt`) and `50HX Gen2 Auto` task (`win_gen2_kick.py`) run automatically at each Windows start; without them, run the scripts manually. A persistent host-RM/driver patch remains future work (see `docs/`).
 
 ---
 
 ## Reproducing from scratch (summary)
 
-1. Populate J6 per `hardware/J6_BOM.md`; remove/DNP `Q841`, `R1520`, `R1546`; keep `R1644`; solder **R1365 = 1 kΩ**.
-2. Deploy `uefi/hs54/50HXUNLK_HS54.EFI` as `\EFI\50HX\50HXUNLK.EFI` on the ESP (backup original), boot it. On Linux, `sudo bash uefi/hs54/install-linux.sh` copies it and creates/updates the `50HX Unlock` boot entry automatically (Secure Boot: sign a copy with `sign-efi.sh` and pass `--efi`).
-3. Install the `vbios` override + JSON keys from `windows/apply_vbios_override_stageA2_test.ps1 -Execute` (cold boot).
-4. Run `python C:\TEST\win_step5b_replay.py --execute` and `python C:\TEST\win_uphy_hdmi_switch.py`.
-5. Connect KG277R to J6 HDMI; select 2560×1440 @ 144 Hz; with HS54 the **KG277R (NVIDIA High Definition Audio)** playback endpoint and the RT cores (DX12 FL 12_2 / Vulkan RT) appear as well.
+1. Populate J6 HDMI per `hardware/J6_BOM.md` (solder **R1365 = 1 kΩ**; remove/do not install `Q841`, `R1520`, `R1546`; keep `R1644`) and/or J3 DP per `hardware/J3_BOM.md` (solder **R1368 = 1 kΩ**, J3 connector, 8 lane caps, **Q853 mandatory**, AUX/HPD parts).
+2. Deploy `uefi/hs56/50HXUNLK_HS56.EFI` (stable 56 SM; or experimental `50HXUNLK_HS56_58SM.EFI`) as `\EFI\50HX\50HXUNLK.EFI` on the ESP (backup original), boot it. On Linux, `sudo bash uefi/hs56/install-linux.sh` copies it and creates/updates the `50HX Unlock` boot entry automatically (Secure Boot: sign a copy with `sign-efi.sh` and pass `--efi`; for the experimental build pass `--efi 50HXUNLK_HS56_58SM.EFI`).
+3. Apply the `vbios` override + JSON keys from `windows/apply_vbios_override_stageA2_test.ps1 -Execute` (cold boot).
+4. Run `python C:\TEST\win_step5b_replay.py --execute`; set `C:\TEST\display_profile.txt` to `DP` (J3) or `HDMI` (J6) and run `win_uphy_dp_switch.py` / `win_uphy_hdmi_switch.py` (or let `50HX Display Auto` do both at Windows startup).
+5. Connect KG277R to J3 DP (select 2560×1440 @ 200 Hz native; enable OC 245 Hz in the monitor OSD) or to J6 HDMI (2560×1440 @ 144 Hz). With HS56 you also get the **KG277R (NVIDIA High Definition Audio)** playback endpoint (HDMI mode), RT cores (DX12 FL 12_2 / Vulkan RT), and NVENC/NVDEC/NVJPG codecs; the experimental 58 SM build adds +2 SM.
 
 ---
 
 ## Proof / Gallery
+
+### DisplayPort (J3): KG277R on NVIDIA CMP 50HX, 2560×1440 @ 200 Hz native / 245 Hz OC
+
+J3 DisplayPort result is documented in `logs/DP_UNLOCK_20261230.md`: Windows enumerates KG277R on the NVIDIA adapter (`DISPLAY\TTR91E8\...`, parent `PCI\VEN_10DE&DEV_1E09`), `display_active = Enabled`, and modes **2560×1440 @ 200 Hz (native)** and **245 Hz (OC)** are verified (HBR3 ×4, 8 bpc). The older J6 HDMI proof remains below.
 
 ### Windows: KG277R on NVIDIA CMP 50HX, 2560×1440 @ 144 Hz
 
@@ -581,7 +595,7 @@ This work builds on:
 - [Panchovix/nvidia-windows-vbios-vix-loader](https://github.com/Panchovix/nvidia-windows-vbios-vix-loader) — `vbios` override loader/verification.
 - NVIDIA open-gpu-kernel-modules / nouveau register knowledge for TU102/SOR/HEAD/UPHY.
 
-CMP 50HX (TU102) adaptation, J6 hardware bring-up, R1365 bias fix, VBIOS v2 override and Windows Step-5B replay: **He & worm shadow**, 2026-12-28.
+CMP 50HX (TU102) adaptation, J6 hardware bring-up, R1365 bias fix, VBIOS v2 override, Windows Step-5B replay: **He & worm shadow**, 2026-12-28; HS56 slim + RT/codecs: 2026-12-29; J3 DisplayPort 1.4 (2560×1440 @ 200/245 Hz) + Q853 fix: 2026-12-30.
 
 ---
 
@@ -600,4 +614,4 @@ If this work helped you, donations are welcome. Full details in [`DONATE.md`](DO
 
 ## License
 
-MIT (see `LICENSE`). UEFI source retains its upstream license (`uefi/hs54/LICENSE-40HX-UNLOCK`). NVIDIA VBIOS-derived data is provided for research/interoperability on personally owned hardware; no NVIDIA binary driver is included.
+MIT (see `LICENSE`). UEFI source retains its upstream license (`uefi/hs56/LICENSE-40HX-UNLOCK`). NVIDIA VBIOS-derived data is provided for research/interoperability on personally owned hardware; no NVIDIA binary driver is included.
