@@ -501,7 +501,11 @@ Replay волатилен: ребут/сброс драйвера возвращ
 
 ### DisplayPort (J3): KG277R на NVIDIA CMP 50HX, 2560×1440 @ 200 Гц нативно / 245 Гц OC
 
-*Результат J3 DisplayPort описан в `logs/DP_UNLOCK_20261230.md`: Windows видит KG277R на NVIDIA-адаптере (`DISPLAY\TTR91E8\...`, parent `PCI\VEN_10DE&DEV_1E09`), `display_active = Enabled`, режимы 2560×1440 @ 200 Гц (нативно) и 245 Гц (OC) проверены.*
+![Windows 11 — дополнительные параметры дисплея: KG277R подключён к NVIDIA GeForce RTX 2080 Ti (CMP 50HX), 2560×1440 @ 200 Гц, 8 бит RGB; Диспетчер устройств показывает KG277R (NVIDIA High Definition Audio); GPU-Z: TU102, PCIe x16 2.0 @ x16 2.0, DirectX 12 (12_2), Ray Tracing, 3712 шейдеров (экспериментальная HS56 58 SM)](media/windows_1440p200_dp_nvidia_kg277r.png)
+
+![Windows 11 параметры дисплея и GPU-Z — KG277R на NVIDIA-адаптере 2560×1440 @ 200 Гц, PCIe x16 2.0, DirectX 12 (12_2), Ray Tracing](media/windows_1440p200_dp_nvidia_gpuz.png)
+
+*Доказательство J3 DisplayPort: Windows видит KG277R на NVIDIA-адаптере (`DISPLAY\TTR91E8\...`, parent `PCI\VEN_10DE&DEV_1E09`), `display_active = Enabled`, рабочий стол и активный сигнал **2560×1440 @ 200 Гц (8 бит RGB)**; 245 Гц (OC монитора) тоже проверены. GPU-Z на экспериментальной HS56 58 SM показывает 3712 шейдеров (58 × 64), PCIe x16 2.0, DirectX 12 (12_2) с включённым Ray Tracing. Подробнее: `logs/DP_UNLOCK_20261230.md`.*
 
 ### Windows: KG277R на NVIDIA CMP 50HX, 2560×1440 @ 144 Гц
 

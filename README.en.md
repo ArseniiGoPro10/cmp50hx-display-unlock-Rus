@@ -476,7 +476,11 @@ The replay is volatile: a reboot/driver reset restores `E8C0/E8D0` and the displ
 
 ### DisplayPort (J3): KG277R on NVIDIA CMP 50HX, 2560×1440 @ 200 Hz native / 245 Hz OC
 
-J3 DisplayPort result is documented in `logs/DP_UNLOCK_20261230.md`: Windows enumerates KG277R on the NVIDIA adapter (`DISPLAY\TTR91E8\...`, parent `PCI\VEN_10DE&DEV_1E09`), `display_active = Enabled`, and modes **2560×1440 @ 200 Hz (native)** and **245 Hz (OC)** are verified (HBR3 ×4, 8 bpc). The older J6 HDMI proof remains below.
+![Windows 11 advanced display settings — KG277R on NVIDIA GeForce RTX 2080 Ti (CMP 50HX) at 2560×1440 @ 200 Hz, 8-bit RGB; Device Manager shows KG277R (NVIDIA High Definition Audio); GPU-Z shows TU102, PCIe x16 2.0 @ x16 2.0, DirectX 12 (12_2), Ray Tracing, 3712 shaders (58 SM experimental HS56 build)](media/windows_1440p200_dp_nvidia_kg277r.png)
+
+![Windows 11 advanced display settings and GPU-Z — KG277R on NVIDIA adapter at 2560×1440 @ 200 Hz, PCIe x16 2.0, DirectX 12 (12_2), Ray Tracing](media/windows_1440p200_dp_nvidia_gpuz.png)
+
+*J3 DisplayPort proof: Windows enumerates KG277R on the NVIDIA adapter (`DISPLAY\TTR91E8\...`, parent `PCI\VEN_10DE&DEV_1E09`), `display_active = Enabled`, desktop and active signal **2560×1440 @ 200 Hz (8-bit RGB)**; 245 Hz (monitor OC) also verified. GPU-Z on the experimental 58 SM HS56 build shows 3712 shaders (58 × 64), PCIe x16 2.0, DirectX 12 (12_2) with Ray Tracing enabled. Details: `logs/DP_UNLOCK_20261230.md`.*
 
 ### Windows: KG277R on NVIDIA CMP 50HX, 2560×1440 @ 144 Hz
 
