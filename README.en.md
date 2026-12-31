@@ -2,7 +2,7 @@
 
 **First public display output on an NVIDIA CMP 50HX (TU102, `10de:1e09`).**
 
-**First public RT-core unlock on CMP 50HX (TU102): all 56 RT cores (TTU) enabled and verified under DXR and Vulkan ray tracing (HS54, included in HS56).**
+**First public RT-core unlock on CMP 50HX (TU102): all stock 56 RT cores (TTU) enabled and verified under DXR and Vulkan ray tracing (HS54, included in HS56); HS57 extends the card to 68 SM / 68 RT cores.**
 
 **DisplayPort 1.4 (J3) unlocked: 2560×1440 @ 200 Hz native and 245 Hz OC verified (HS56 + VBIOS override v2).**
 
