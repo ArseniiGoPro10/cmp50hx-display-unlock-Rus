@@ -49,3 +49,9 @@ GitHub issue/repo search (API) for `"CMP 50HX" 68 SM`, `"CMP 50HX" GPC4`, `"1e09
 - `uefi/hs57/experimental/` — single-TPC and cumulative GPC4 builds (58/60/62/64/66 SM).
 - Local build trees: `C:\TEST\hs57_68sm_build`, `C:\TEST\flr_gpc4_build` (GPC4 single-probe), `C:\TEST\flr_gpc4w_build` (two-pass chainload probe); logs `C:\TEST\flr_log.txt`, `flrg4_log.txt`, `flrg4w_log.txt`.
 - Deployed main on test unit: HS57 68SM (`613254AB…`), backup of previous HS56 58SM: `C:\TEST\esp_backups\50HXUNLK.before_hs57_20261231_111911.efi`.
+
+
+## Real RT benchmark (Bright Memory: Infinite RTX, 2026-12-31)
+
+- 68 SM boot (HS57, GPU-Z: 4352 Unified shaders, 80/272 ROPs/TMUs, 68 RT cores): benchmark **reached the results screen at 62 FPS** (2560×1440, RTX Quality High, DLSS Performance, driver 621.47) without crash/TDR. Screenshot: `media/bright_memory_68sm_1440p_rtx_high_62fps.png`; GPU-Z proof: `media/windows_1440p200_dp_nvidia_68sm_gpuz.png`; frame CSV: `logs/BMI_BenchMark_Score_2026-12-31_68sm.csv` (4296 samples, avg 66.8, median 64.1, p1 38.0 FPS).
+- Earlier 58 SM boot (TPC01 only) reached the results screen at 58 FPS in one run (previous note); the 68 SM run completed at 62 FPS. The partially unpopulated CMP power stage still warrants caution under sustained ~225 W RT loads.

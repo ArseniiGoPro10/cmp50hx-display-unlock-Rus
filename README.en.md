@@ -488,6 +488,14 @@ The replay is volatile: a reboot/driver reset restores `E8C0/E8D0` and the displ
 
 ## Proof / Gallery
 
+### GPC4 unlocked — 68 SM / 4352 CUDA cores (GPU-Z + Bright Memory RT)
+
+![Windows 11 advanced display settings + GPU-Z — KG277R on NVIDIA GeForce RTX 2080 Ti (CMP 50HX) at 2560×1440 @ 200 Hz; GPU-Z shows 4352 Unified shaders (68 SM × 64), 80/272 ROPs/TMUs, PCIe x16 2.0, DirectX 12 (12_2), Ray Tracing, 10018 MB GDDR6](media/windows_1440p200_dp_nvidia_68sm_gpuz.png)
+
+![Bright Memory: Infinite RTX benchmark on CMP 50HX with HS57 68 SM — 62 FPS at 2560×1440, RTX Quality High, DLSS Performance](media/bright_memory_68sm_1440p_rtx_high_62fps.png)
+
+*HS57 68 SM proof: GPU-Z reports **4352 Unified shaders** (68 SM × 64 = RTX 2080 Ti-level) with Ray Tracing enabled and PCIe x16 2.0; Bright Memory: Infinite RTX benchmark completed to the results screen at **62 FPS** (2560×1440, RTX High, DLSS Performance) at 68 SM without crash/TDR. CSV frame samples: 4296 s, avg 66.8, median 64.1, p1 38.0 FPS (`logs/BMI_BenchMark_Score_2026-12-31_68sm.csv`). Details: `logs/GPC4_FLR_UNLOCK_20261231.md`.*
+
 ### DisplayPort (J3): KG277R on NVIDIA CMP 50HX, 2560×1440 @ 200 Hz native / 245 Hz OC
 
 ![Windows 11 advanced display settings — KG277R on NVIDIA GeForce RTX 2080 Ti (CMP 50HX) at 2560×1440 @ 200 Hz, 8-bit RGB; Device Manager shows KG277R (NVIDIA High Definition Audio); GPU-Z shows TU102, PCIe x16 2.0 @ x16 2.0, DirectX 12 (12_2), Ray Tracing, 3712 shaders (58 SM experimental HS56 build)](media/windows_1440p200_dp_nvidia_kg277r.png)

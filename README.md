@@ -515,6 +515,14 @@ Replay волатилен: ребут/сброс драйвера возвращ
 
 ## Proof / Gallery
 
+### GPC4 разблокирован — 68 SM / 4352 CUDA-ядра (GPU-Z + Bright Memory RT)
+
+![Windows 11 параметры дисплея + GPU-Z — KG277R на NVIDIA GeForce RTX 2080 Ti (CMP 50HX) 2560×1440 @ 200 Гц; GPU-Z показывает 4352 Unified шейдеров (68 SM × 64), 80/272 ROPs/TMUs, PCIe x16 2.0, DirectX 12 (12_2), Ray Tracing, 10018 МБ GDDR6](media/windows_1440p200_dp_nvidia_68sm_gpuz.png)
+
+![Bright Memory: Infinite RTX бенчмарк на CMP 50HX с HS57 68 SM — 62 FPS в 2560×1440, качество RTX Высокое, DLSS Производительность](media/bright_memory_68sm_1440p_rtx_high_62fps.png)
+
+*Доказательство HS57 68 SM: GPU-Z показывает **4352 Unified шейдеров** (68 SM × 64 = уровень RTX 2080 Ti) с включённым Ray Tracing и PCIe x16 2.0; Bright Memory: Infinite RTX бенчмарк дошёл до экрана результатов на **62 FPS** (2560×1440, RTX Высокое, DLSS Производительность) на 68 SM без краша/TDR. CSV: 4296 сэмплов, среднее 66,8, медиана 64,1, p1 38,0 FPS (`logs/BMI_BenchMark_Score_2026-12-31_68sm.csv`). Подробнее: `logs/GPC4_FLR_UNLOCK_20261231.md`.*
+
 ### DisplayPort (J3): KG277R на NVIDIA CMP 50HX, 2560×1440 @ 200 Гц нативно / 245 Гц OC
 
 ![Windows 11 — дополнительные параметры дисплея: KG277R подключён к NVIDIA GeForce RTX 2080 Ti (CMP 50HX), 2560×1440 @ 200 Гц, 8 бит RGB; Диспетчер устройств показывает KG277R (NVIDIA High Definition Audio); GPU-Z: TU102, PCIe x16 2.0 @ x16 2.0, DirectX 12 (12_2), Ray Tracing, 3712 шейдеров (экспериментальная HS56 58 SM)](media/windows_1440p200_dp_nvidia_kg277r.png)
