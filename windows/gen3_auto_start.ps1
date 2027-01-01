@@ -37,6 +37,9 @@ try {
 } catch {
     WL ("display_auto_wait_error=" + $_.Exception.Message)
 }
+# Apply volatile SS0/SS1 FEAT SM-speed/Tensor override before Gen3 link training (win_gen2_kick is disabled in Gen3 mode).
+& $py 'C:\TEST\win_ss_unlock.py' *>> 'C:\TEST\win_ss_unlock_out.txt'
+WL ("win_ss_unlock rc=" + $LASTEXITCODE)
 WL 'driver ready; running win_gen3_auto.py'
 & $py 'C:\TEST\win_gen3_auto.py' *>> 'C:\TEST\win_gen3_auto_out.txt'
 $rc = $LASTEXITCODE

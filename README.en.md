@@ -1,8 +1,8 @@
 # CMP 50HX (TU102) — Display Output Bring-Up
 
-> [!WARNING]
-> **PCIe Gen3 x16 is experimental and currently degrades game performance — keep Gen2 x16 for now (2026-12-31).**
-> On the test unit, enabling Gen3 x16 (HS58 + `50HX Gen3 Auto`) caused a severe drop in the Bright Memory Infinite RT benchmark (2560×1440, RTX High, DLSS Performance): mean FPS fell from **66.80** (Gen2 x16, 68 SM) to **20.69** (Gen3 x16, same 68 SM). SM count (68), RT throughput (~8.3 G ray/s), DXR correctness, clocks (~1860 MHz / 150 W) and actual link training (Gen3 x16, GPU `LnkSta=0x1103`, root `0xd103`) all looked normal. Switching back to **Gen2 x16** (disable `50HX Gen3 Auto`, enable `50HX Gen2 Auto`) restored the benchmark to **mean 58.45 FPS at 2560×1440** and **89.32 FPS at 1920×1080** (residual variance is likely CPU/background load on the i5-6500 test system). **Root cause of the Gen3 slowdown is under investigation.** Until it is resolved, run **HS58 with Gen2** (`50HX Gen3 Auto` Disabled, `50HX Gen2 Auto` Ready) or HS57; do **not** leave `50HX Gen3 Auto` enabled.
+> [!IMPORTANT]
+> **PCIe Gen3 x16 works — but it needs the SS0/SS1 FEAT SM-speed/Tensor unlock too (verified 2027-01-01).**
+> Root cause of the earlier Gen3 "slowdown" was found: with `50HX Gen2 Auto` disabled for Gen3, nobody ran the volatile `SS0/SS1` FEAT override (`0x409664=0x88888888`, `0x40966C=0x00000008`, `0x409650=0xFFFFFFFF`). Without it the GPU stayed at `SS0=0x00024004` / `SS1=0x00000007` (reduced SM/Tensor speed), so Bright Memory RT (2560×1440, RTX High, DLSS Performance) fell from **66.43 FPS (Gen3 + SS0/SS1)** to **20.69 FPS (Gen3 without SS unlock)** while 68 SM, RT throughput, clocks and Gen3 x16 link training all looked normal. With `win_ss_unlock.py` called by `gen3_auto_start.ps1` before `win_gen3_auto.py`, Gen3 x16 + 68 SM gives **mean 66.43 FPS at 2560×1440 DLSS Performance** (same as the old Gen2 66.80 FPS run), **45.66 FPS at 2560×1440 DLSS Quality**, **100.80 FPS at 1920×1080 DLSS Performance** and **71.94 FPS at 1920×1080 DLSS Quality**. Keep `50HX Gen3 Auto` + SS unlock Ready; `50HX Gen2 Auto` stays Disabled.
 
 
 **First public display output on an NVIDIA CMP 50HX (TU102, `10de:1e09`).**
