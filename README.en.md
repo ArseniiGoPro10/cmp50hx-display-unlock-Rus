@@ -15,6 +15,10 @@
 
 **PCIe Gen3 x16 unlocked and automated (HS58, 2026-12-31): 68 SM + PCIe 3.0 x16 (8.0 GT/s) + J3 DisplayPort 2560×1440 @ 200 Hz, automatically on cold boot (Intel iGPU connected at boot, `50HX Gen3 Auto`).**
 
+> [!TIP]
+> **NEW GOAL (2027-01-02): 70 SM — per-SM masking in defective TPCs.**
+> We found that **each defective TPC contains only one bad SM** (paired with one healthy SM in the same TPC). The new target is **70 SM**: instead of disabling the whole TPC pair, disable **one SM in each defective TPC** (the bad one) and keep its healthy partner SM active. This needs a working per-SM disable/floor-sweep mechanism; currently documented TU102 fuse bits and the CWD/FE TPC controls we tested act at TPC granularity (drop both SMs). Current clean state remains **68 SM (HS58)**.
+
 [Русская версия](README.ru.md)
 
 
@@ -61,7 +65,7 @@ The final working path is a combination of:
 | Item | Value |
 |---|---|
 | GPU | NVIDIA CMP 50HX, TU102, PCI `10de:1e09`, 10 GiB GDDR6 320-bit |
-| Active SMs | **68 SM (HS57/HS58: 56 stock + GPC4 TPC0/1/3/4/5 + GPC2 TPC01; TPC2 defective and excluded)**; stable HS56 = 56 SM; experimental single/cumulative GPC4 variants in `uefi/hs57/experimental/` |
+| Active SMs | **68 SM (HS57/HS58: 56 stock + GPC4 TPC0/1/3/4/5 + GPC2 TPC01; TPC2 defective and excluded)**; **new goal: 70 SM by disabling one SM in each defective TPC (defective TPCs each have 1 bad SM + 1 healthy partner)**; stable HS56 = 56 SM; experimental single/cumulative GPC4 variants in `uefi/hs57/experimental/` |
 | Board | PG150-based CMP |
 | Monitor | Titan Army KG277R, 27" 2560×1440, native 200 Hz, OC 245 Hz, HDMI 2.0b + DP 1.4 |
 | Display outputs | **J6 HDMI 2560×1440 @ 144 Hz** + **J3 DisplayPort 1.4 2560×1440 @ 200 Hz native / 245 Hz OC** (shared UPHY switch: one active at a time, selected by `display_profile.txt`) |
@@ -214,6 +218,7 @@ powershell -ExecutionPolicy Bypass -File windows\register_gen3_task.ps1
 
 ## Roadmap / future work
 
+- **NEW GOAL (2027-01-02): 70 SM via per-SM masking in defective TPCs.** Defective TPCs were found to contain **one bad SM each** (with one healthy SM alongside); the target is to disable **one SM in each defective TPC** (the bad one) instead of disabling the whole TPC, keeping the healthy partner SM active and moving the card from **68 → 70 SM**. The blocker is a working per-SM disable/floor-sweep mechanism: no per-SM fuse bit is documented yet, and the CWD/FE TPC controls tested so far drop both SMs of a TPC. Current clean max remains **68 SM (HS58)**.
 - **Dead TPC / SM unlock (done 2026-12-29; GPC4 solved 2026-12-31):** all 8 fused-off TPCs mapped: GPC2 TPC5 (TPC01) clean; GPC5 TPC1 (TPC02) enables but has a deterministic DXR defect (~3.9 % missed rays); GPC4 TPC0/1/3/4/5 are clean, TPC2 is defective (CUDA illegal memory access); GPC4 reachability barrier (GR/ring topology latch) was solved by **two-pass PCIe FLR** (HS57) → **68 SM** (56 + 10 GPC4 + 2 TPC01). Shipped as `uefi/hs57/50HXUNLK_HS57_68SM.EFI` + experimental single/cumulative GPC4 builds `uefi/hs57/experimental/`; stable HS56 remains 56 SM.
 - **USB-C port (hardware mod candidate):** the PG150 PCB is the full RTX 2080 Ti layout and the boardview has the USB-C connector footprint `CON_USB_024_SMT_RA_F_100X096_B` plus `USBC_VBUS`, `USB_CC1/CC2`, `5V_VCONN`, `PS_USBC_*` nets — just unpopulated. HS56 already exposes `10de:1ad6` (USB 3.1 xHCI) and `10de:1ad7` (UCSI), so with connector + BOM soldered USB-C could work; BOM/feasibility to be checked from boardview when desired.
 - **Optional HDCP / DRM test:** our Stage A2 keys disable HDCP (`RmDisableHdcp22=1` etc.). On the test unit `RmDisableHdcp22` was removed from key `0003` (backup kept) — display, HDMI audio and codecs kept working; protected DRM playback has not been verified yet (may fail if CMP lacks HDCP keys). Does not affect games/HDR otherwise.

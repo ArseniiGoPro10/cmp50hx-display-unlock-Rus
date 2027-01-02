@@ -4,6 +4,9 @@
 > **PCIe Gen3 x16 работает — но ему тоже нужен SS0/SS1 FEAT SM-speed/Tensor unlock (проверено 01.01.2027).**
 > Причина прежней «просадки на Gen3» найдена: когда `50HX Gen2 Auto` выключен ради Gen3, никто не применял волатильный `SS0/SS1` FEAT override (`0x409664=0x88888888`, `0x40966C=0x00000008`, `0x409650=0xFFFFFFFF`). Без него GPU оставался на `SS0=0x00024004` / `SS1=0x00000007` (урезанная скорость SM/Tensor), из-за чего Bright Memory RT (2560×1440, RTX High, DLSS Performance) падал с **66.43 FPS (Gen3 + SS0/SS1)** до **20.69 FPS (Gen3 без SS unlock)**, хотя 68 SM, скорость RT, частоты и тренировка линка Gen3 x16 были в норме. С `win_ss_unlock.py`, который вызывается из `gen3_auto_start.ps1` перед `win_gen3_auto.py`, Gen3 x16 + 68 SM даёт **средние 66.43 FPS на 2560×1440 DLSS Performance** (как старые 66.80 на Gen2), **45.66 FPS на 2560×1440 DLSS Quality**, **100.80 FPS на 1920×1080 DLSS Performance** и **71.94 FPS на 1920×1080 DLSS Quality**. Оставляем `50HX Gen3 Auto` + SS unlock Ready, `50HX Gen2 Auto` Disabled.
 
+> [!TIP]
+> **Новая цель (02.01.2027): 70 SM** — в каждом дефектном TPC по 1 битому SM + 1 здоровому; отключаем по одному SM в каждом дефектном TPC и оставляем здоровый парный SM. Текущее чистое состояние — 68 SM (HS58).
+
 
 - `apply_vbios_override_stageA2_test.ps1` - apply VBIOS v2 override + Stage A2 RM keys (dry-run by default; `-Execute` to apply). VBIOS override v2 includes both J6 HDMI and J3 DP tables.
 - `rollback_vbios_override_test.ps1` - remove override/test keys, restore baseline.
