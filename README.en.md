@@ -19,6 +19,9 @@
 > **NEW GOAL (2027-01-02): 70 SM — per-SM masking in defective TPCs.**
 > We found that **each defective TPC contains only one bad SM** (paired with one healthy SM in the same TPC). The new target is **70 SM**: instead of disabling the whole TPC pair, disable **one SM in each defective TPC** (the bad one) and keep its healthy partner SM active. This needs a working per-SM disable/floor-sweep mechanism; currently documented TU102 fuse bits and the CWD/FE TPC controls we tested act at TPC granularity (drop both SMs). Current clean state remains **68 SM (HS58)**.
 
+> [!NOTE]
+> **Priority & credits:** our public firsts on CMP 50HX are the **lit display output (J6 HDMI, 28.12.2026; J3 DP 1.4 200/245 Hz on 30.12)**, **RT/TTU unlock (29.12)**, **NVDEC/NVENC/NVJPG codec unlock (29.12)** and **clean 68 SM via GPC4 two-pass PCIe FLR (31.12)**. The UEFI base (`uefi/hs51/unlock50x_v1.c` / README) is adapted from **xrip/cmp50hx-unlock**'s public `efi-unlock`; thanks to **xrip, nvlight, REXDEVRU**, **PZH1gdmu/CMP40HX-Unlock**, **cat3399/cmp40hx-display-unlock**, **Cyridd/cmpunlocker** and **Jon Pry** for prior work. Full details and dates: [Priority & credits](#priority--credits).
+
 [Русская версия](README.ru.md)
 
 
@@ -213,6 +216,22 @@ powershell -ExecutionPolicy Bypass -File windows\register_gen3_task.ps1
 - **J3 DP optional hardware:** `Q853` is mandatory; `Q856/Q857` (+ the CONFIG1→IFPE_MODE chain) are only needed for DP++/passive HDMI adapters; `U5` (`DP_PWR2` load switch) is not required for a standard passive DP cable (absent on the test unit); `R1601` (CEC) is unused.
 - **HDMI audio needs the HS53+ dynamic BAR relay (included in HS56):** at stock the GPU is single-function (`header type 0x00`); `0x8A15C = 0xF` exposes fn1 HDA `10de:10f7` (plus USB `10de:1ad6` and UCSI `10de:1ad7`), but the GPU root port's non-prefetchable window (`F6000000–F6FFFFFF` on the test board, 16 MiB) is fully consumed by GPU BAR0, so Windows reports Code 12 (`CM_PROB_NORMAL_CONFLICT`) for the 16 KiB HDA BAR. HS53 scans the UEFI memory map + PCI buses 0..31 for a free 32 MiB window below 4 GiB, finds the GPU root port by secondary bus number, relays the root-port window there and puts GPU BAR0 at the hole base and HDA BAR0 at `hole + 16 MiB` (two-pass: first treating all memory-map entries including `EfiMemoryMappedIO` as occupied, then falling back to ignoring MMIO entries). On the ASRock H110 Pro BTC+ test board it picks `F3000000` (window `F3000000–F4FFFFFF`, HDA `F4000000`). The previous HS52 revision used hardcoded `E6000000/E7000000` addresses and only worked on that board.
 - Tested on Windows 11 with driver 621.47 (32.0.16.2147). Other driver versions may need re-validation.
+
+---
+
+## Priority & credits
+
+### What is ours — public firsts on CMP 50HX (as of publication)
+- **28.12.2026 — first public lit display output on CMP 50HX:** populated J6 HDMI, HS51 UEFI, VBIOS v2 registry override and Windows Step-5B replay, **2560×1440 @ 144 Hz** on screen; J3 DisplayPort 1.4 **2560×1440 @ 200 Hz native / 245 Hz OC** followed on **30.12.2026**. (xrip/nvlight independently proved PDISP re-live headless earlier the same day, 28.12 09:55, but did not light a physical connector.)
+- **29.12.2026 — first public RT/TTU unlock:** volatile `OPT_SM_TTU_EN` shadow (`0x21168 = 1`), HS54; verified with DXR and Vulkan ray-query.
+- **29.12.2026 — first public NVDEC/NVENC/NVJPG codec unlock:** HS56; verified with ffmpeg (`h264_nvenc`, `hevc_nvenc`, `h264_cuvid`, `hevc_cuvid`) and NVJPG.
+- **31.12.2026 — first public clean 68 SM on GPC4 via two-pass PCIe FLR:** HS57/HS58 — 4352 CUDA / 68 RT, DXR and Vulkan exact.
+- **01.01.2027 — Gen3 3× FPS regression root cause/fix:** volatile `SS0/SS1` FEAT SM-speed/Tensor unlock on Gen3 boots (`win_ss_unlock.py` + `50HX Gen3 Auto`); Gen3 itself was not first — see credits below.
+
+### What is not ours — thank you
+- **xrip/cmp50hx-unlock (Ilya Maslennikov, nvlight, REXDEVRU):** our `uefi/hs51/unlock50x_v1.c` and `uefi/hs51/README.md` are adapted from their public `efi-unlock` (ported from CMP40HX-Unlock v3.0.0; first committed 10.09.2026). Their project independently documented **RM Gen3 training in forced P8 + `PRIV_MISC_1` bit31** (commit `7d04955`, 27.12.2026 19:53), **PDISP headless revive + VBIOS generator** (commit `8adbaae`, 28.12.2026 09:55), and later independent **RT/TTU + NVDEC/NVENC activation** (REXDEVRU, 31.12.2026) using the same TU102 registers. Thank you for publishing the base and the research.
+- **PZH1gdmu/CMP40HX-Unlock v3.0.0 (MIT)** and **Jon Pry, "A Canary in the Crypto Mine"** — upstream UEFI/V67 exploit; **cat3399/cmp40hx-display-unlock** and **Cyridd/cmpunlocker** — CMP 40HX display/unlock references; **physicsdolphin/nv-uefi-unlocker** — Turing gate lists.
+- In return: if xrip/REXDEVRU used our public 29.12.2026 RT/TTU and codec commits, please cite this repository and those commits in the RT/codec docs. We are happy to credit their earlier `efi-unlock`, Gen3 and PDISP work here.
 
 ---
 
